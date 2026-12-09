@@ -3,8 +3,8 @@ from typing import Annotated
 from fastapi import Depends
 from sqlmodel import Session, col, delete, select
 
-from apps.backend.app.conversation.model.conversation import Conversation
-from apps.backend.core.database import SessionDep
+from app.conversation.model.conversation import Conversation
+from core.database import SessionDep
 
 
 class ConversationRepository:
@@ -25,7 +25,9 @@ class ConversationRepository:
         self.session.refresh(conversation)
         return conversation
 
-    def update_conversation(self, conversation_id: str, updated_conversation: Conversation) -> Conversation:
+    def update_conversation(
+        self, conversation_id: str, updated_conversation: Conversation
+    ) -> Conversation:
         existing_conversation = self.get_conversation(conversation_id)
 
         if existing_conversation is None:
@@ -48,4 +50,6 @@ def get_conversation_repository(session: SessionDep) -> ConversationRepository:
     return ConversationRepository(session)
 
 
-ConversationRepositoryDep = Annotated[ConversationRepository, Depends(get_conversation_repository)]
+ConversationRepositoryDep = Annotated[
+    ConversationRepository, Depends(get_conversation_repository)
+]

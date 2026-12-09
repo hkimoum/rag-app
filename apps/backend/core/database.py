@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlmodel import Session, create_engine
 
-from apps.backend.core.config import settings
+from core.config import settings
 
 engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 

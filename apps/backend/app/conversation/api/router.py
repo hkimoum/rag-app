@@ -1,7 +1,7 @@
+from core.config import settings
 from fastapi import APIRouter
 
-from apps.backend.app.conversation.api.v1 import router as conversation_router
-from apps.backend.core.config import settings
+from app.conversation.api.v1.conversation import router as conversation_router
 
 v1 = APIRouter(prefix=settings.FASTAPI_API_V1_PATH)
 
