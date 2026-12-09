@@ -7,6 +7,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     DATABASE_URL: PostgresDsn
+    FASTAPI_API_V1_PATH: str = "/api/v1"
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
@@ -19,9 +20,7 @@ class Settings(BaseSettings):
 
     def _check_default_secret(self, var_name: str, value: str | None) -> None:
         if value == "changethis":
-            message = (
-                f'The value of {var_name} is "changethis", for security, please change it, at least for deployments.'
-            )
+            message = f'The value of {var_name} is "changethis", for security, please change it, at least for deployments.'
             if self.FASTAPI_ENV == "development":
                 warnings.warn(message, stacklevel=1)
             else:
