@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from apps.backend.app.conversation.schema.conversation_create import ConversationCreate
-from apps.backend.app.conversation.schema.conversation_read import ConversationRead
-from apps.backend.app.conversation.service.conversation_service_base import (
+from app.conversation.schema.conversation_create import ConversationCreate
+from app.conversation.schema.conversation_read import ConversationRead
+from app.conversation.service.conversation_service_dep import (
     ConversationServiceDep,
 )
 

@@ -1,10 +1,10 @@
-from apps.backend.app.conversation.repo.conversation_repo import ConversationRepository
-from apps.backend.app.conversation.schema.conversation_create import ConversationCreate
-from apps.backend.app.conversation.schema.conversation_read import ConversationRead
-from apps.backend.app.conversation.service.conversation_service_base import (
+from app.conversation.repo.conversation_repo import ConversationRepository
+from app.conversation.schema.conversation_create import ConversationCreate
+from app.conversation.schema.conversation_read import ConversationRead
+from app.conversation.service.conversation_service_base import (
     ConversationServiceBase,
 )
-from apps.backend.common.exception.not_found import NotFoundException
+from common.exception.not_found import NotFoundException
 
 
 class ConversationService(ConversationServiceBase):
