@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter
 
 from app.conversation.schema.conversation_create import ConversationCreate
@@ -15,7 +17,7 @@ def get_conversations(service: ConversationServiceDep):
 
 
 @router.get("/{conversation_id}", response_model=ConversationRead)
-def get_conversation(conversation_id: str, service: ConversationServiceDep):
+def get_conversation(conversation_id: UUID, service: ConversationServiceDep):
     return service.get_conversation(conversation_id)
 
 
@@ -28,7 +30,7 @@ def create_conversation(
 
 @router.put("/{conversation_id}", response_model=ConversationRead)
 def update_conversation(
-    conversation_id: str,
+    conversation_id: UUID,
     updated_conversation: ConversationCreate,
     service: ConversationServiceDep,
 ):
@@ -36,5 +38,5 @@ def update_conversation(
 
 
 @router.delete("/{conversation_id}", response_model=bool)
-def delete_conversation(conversation_id: str, service: ConversationServiceDep):
+def delete_conversation(conversation_id: UUID, service: ConversationServiceDep):
     return service.delete_conversation(conversation_id)
