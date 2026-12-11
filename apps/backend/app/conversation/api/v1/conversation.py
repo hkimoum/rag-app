@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from common.schema.message import Message
+from common.schema.api_response import ApiResponse
 from common.schema.paginated_response import PaginatedResponse
 from fastapi import APIRouter, Query
 
@@ -15,36 +15,49 @@ from app.conversation.service.conversation_service_dep import (
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
 
-@router.get("/", response_model=PaginatedResponse[ConversationRead])
+@router.get("/")
 def get_conversations(
     service: ConversationServiceDep,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 50,
-):
-    return service.get_conversations(page=page, size=size)
+) -> ApiResponse[PaginatedResponse[ConversationRead]]:
+    conversations = service.get_conversations(page=page, size=size)
+    fetched = len(conversations.items)
+    noun = "conversation was" if fetched == 1 else "conversations were"
+    return ApiResponse(
+        message=f"{fetched} {noun} fetched successfully", data=conversations
+    )
 
 
-@router.get("/{conversation_id}", response_model=ConversationRead)
-def get_conversation(conversation_id: UUID, service: ConversationServiceDep):
-    return service.get_conversation(conversation_id)
+@router.get("/{conversation_id}")
+def get_conversation(
+    conversation_id: UUID, service: ConversationServiceDep
+) -> ApiResponse[ConversationRead]:
+    conversation = service.get_conversation(conversation_id)
+    return ApiResponse(message="Conversation fetched successfully", data=conversation)
 
 
-@router.post("/", response_model=ConversationRead)
+@router.post("/")
 def create_conversation(
     conversation_in: ConversationCreate, service: ConversationServiceDep
-):
-    return service.create_conversation(conversation_in)
+) -> ApiResponse[ConversationRead]:
+    conversation = service.create_conversation(conversation_in)
+    return ApiResponse(message="Conversation created successfully", data=conversation)
 
 
-@router.put("/{conversation_id}", response_model=ConversationRead)
+@router.put("/{conversation_id}")
 def update_conversation(
     conversation_id: UUID,
     conversation_in: ConversationUpdate,
     service: ConversationServiceDep,
-):
-    return service.update_conversation(conversation_id, conversation_in)
+) -> ApiResponse[ConversationRead]:
+    conversation = service.update_conversation(conversation_id, conversation_in)
+    return ApiResponse(message="Conversation updated successfully", data=conversation)
 
 
-@router.delete("/{conversation_id}", response_model=Message)
-def delete_conversation(conversation_id: UUID, service: ConversationServiceDep):
-    return service.delete_conversation(conversation_id)
+@router.delete("/{conversation_id}")
+def delete_conversation(
+    conversation_id: UUID, service: ConversationServiceDep
+) -> ApiResponse[None]:
+    service.delete_conversation(conversation_id)
+    return ApiResponse(message="Conversation deleted successfully", data=None)

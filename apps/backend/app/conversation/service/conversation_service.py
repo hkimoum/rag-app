@@ -1,7 +1,6 @@
 import uuid
 
 from common.exception.not_found import NotFoundException
-from common.schema.message import Message
 from common.schema.paginated_response import PaginatedResponse
 
 from app.conversation.model.conversation import Conversation
@@ -43,9 +42,8 @@ class ConversationService(ConversationServiceBase):
         )
         return ConversationRead.model_validate(conversation)
 
-    def delete_conversation(self, conversation_id: uuid.UUID) -> Message:
+    def delete_conversation(self, conversation_id: uuid.UUID) -> None:
         self.repository.delete_conversation(self._get_existing(conversation_id))
-        return Message(message="Conversation deleted successfully")
 
     def _get_existing(self, conversation_id: uuid.UUID) -> Conversation:
         conversation = self.repository.get_conversation(conversation_id)

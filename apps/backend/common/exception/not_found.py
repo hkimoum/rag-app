@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from common.exception.error_response import error_response
+
 
 class NotFoundException(Exception):
     """Exception raised when a requested resource is not found."""
@@ -17,7 +19,4 @@ def register(app: FastAPI) -> None:
         request: Request,
         exception: NotFoundException,
     ) -> JSONResponse:
-        return JSONResponse(
-            status_code=404,
-            content={"message": exception.message},
-        )
+        return error_response(404, exception.message)

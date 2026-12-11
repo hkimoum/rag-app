@@ -1,7 +1,6 @@
 import uuid
 from abc import ABC, abstractmethod
 
-from common.schema.message import Message
 from common.schema.paginated_response import PaginatedResponse
 
 from app.conversation.schema.conversation_create import ConversationCreate
@@ -29,5 +28,5 @@ class ConversationServiceBase(ABC):
         pass
 
     @abstractmethod
-    def delete_conversation(self, conversation_id: uuid.UUID) -> Message:
+    def delete_conversation(self, conversation_id: uuid.UUID) -> None:
         pass
