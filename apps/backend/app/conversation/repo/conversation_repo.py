@@ -22,7 +22,7 @@ class ConversationRepository:
     def get_conversations(self, offset: int, limit: int) -> list[Conversation]:
         statement = (
             select(Conversation)
-            .order_by(col(Conversation.created_at).desc())
+            .order_by(col(Conversation.created_at).desc(), col(Conversation.id))
             .offset(offset)
             .limit(limit)
         )
