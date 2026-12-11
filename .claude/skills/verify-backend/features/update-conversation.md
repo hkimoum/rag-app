@@ -20,7 +20,7 @@ Preconditions:
 
 - Baseline state plus one seeded row: `$V sql update-seed "insert into conversation(id,title,description,created_at,updated_at) values ('11111111-1111-1111-1111-111111111111','Seeded','seed row',now(),now())"`.
 
-- **Update.** Run `$V call update-ok PUT /api/v1/conversations/11111111-1111-1111-1111-111111111111 '{"title":"Renamed","description":"edited"}'`. Expect `HTTP 200` with title `Renamed` and description `edited`.
+- **Update.** Run `$V call update-ok PUT /api/v1/conversations/11111111-1111-1111-1111-111111111111 '{"title":"Renamed","description":"edited"}'`. Expect `HTTP 200`, `message` `Conversation updated successfully`, and `data` with title `Renamed` and description `edited`.
 - **Persistence.** Run `$V sql update-row "select title,description,updated_at from conversation where id='11111111-1111-1111-1111-111111111111'"` and `$V call update-get GET /api/v1/conversations/11111111-1111-1111-1111-111111111111`. Both must show `Renamed` and `edited`.
 - **Partial.** Run `$V call update-partial PUT /api/v1/conversations/11111111-1111-1111-1111-111111111111 '{"title":"Renamed again"}'` and `$V sql update-partial-row "select title,description,updated_at>created_at as bumped from conversation where id='11111111-1111-1111-1111-111111111111'"`. Expect title `Renamed again`, description still `edited`, and `bumped` `t`.
 - **Null.** Run `$V call update-null PUT /api/v1/conversations/11111111-1111-1111-1111-111111111111 '{"title":null}'`. Expect `HTTP 422`, not 500.

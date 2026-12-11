@@ -22,7 +22,7 @@ The model is `model/WriteAck.tla`. Each modeled step maps to this code:
 | `WorkGet` (READ COMMITTED snapshot) | `ConversationRepository.get_conversation` and its service and router callers |
 | `Send` before or after `Close` | FastAPI: the exit code of a `yield` dependency runs **after** the response is sent with `scope="request"` (the default) and **before** it with `scope="function"` (FastAPI ≥ 0.121) |
 
-**Sync commit: `3d0aa12`.** The model was last confirmed to describe the files above at this commit. It was re-confirmed on 2026-12-11 against the uncommitted rework to the FastAPI-template style, where the repository commits each write. Move the sync commit to the commit that lands that rework. If any of them changed after it (`git diff 3d0aa12 -- apps/backend/core/database.py apps/backend/app/conversation`), re-read them against the table before you trust a pass. Move the sync commit forward only after you have confirmed that the model still describes the code at the new commit.
+**Sync commit: `957585d`.** The model was last confirmed to describe the files above at this commit: the FastAPI-template rework, where the repository commits each write, with `check.sh` exiting 0. If any of them changed after it (`git diff 957585d -- apps/backend/core/database.py apps/backend/app/conversation`), re-read them against the table before you trust a pass. Move the sync commit forward only after you have confirmed that the model still describes the code at the new commit.
 
 ## Run it
 

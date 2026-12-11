@@ -14,6 +14,17 @@ This directory is the maintained source for verifying the user-facing behavior o
 - Use the fixed seed id `11111111-1111-1111-1111-111111111111` for rows created through SQL, and `22222222-2222-2222-2222-222222222222` as the id that is known to be missing.
 - Give every `call` or `sql` a label `<feature>-<step>` so evidence files sort by feature.
 
+## Response envelope
+
+- Every body, success or error, is `ApiResponse`: `{"message": <text>, "data": <payload>}`. Recipes describe `data` unless they name `message`.
+- `message` values: `Conversation created|fetched|updated|deleted successfully`, and for lists `<n> conversation was|conversations were fetched successfully`, where `<n>` is the item count on that page.
+- Delete has `"data": null`.
+- Errors (`common/exception/`):
+  - 404 (missing conversation or unknown route), 405 and other HTTP errors: `{"message": <detail>, "data": null}`.
+  - 422: `{"message": "Validation failed", "data": [<pydantic errors>]}`.
+  - 500: `{"message": "Internal server error", "data": null}`, with the traceback only in `$V logs`.
+- A body with `detail` at the top level means an error escaped the handlers. Report it.
+
 ## Proof and skip reporting
 
 - Proof of an HTTP action is the `call` evidence file: method, path, body, status and response.
