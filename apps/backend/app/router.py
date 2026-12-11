@@ -1,9 +1,9 @@
 from typing import Any
 
-from common.schema.api_response import ApiResponse
 from fastapi import APIRouter, FastAPI
 
 from app.conversation.api.router import v1 as conversation_v1_router
+from common.schema.api_response import ApiResponse
 
 # Document the enveloped 422 (common/exception/validation_error.py) instead of
 # FastAPI's default {"detail": [...]} schema.

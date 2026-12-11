@@ -1,8 +1,6 @@
 from typing import Annotated
 from uuid import UUID
 
-from common.schema.api_response import ApiResponse
-from common.schema.paginated_response import PaginatedResponse
 from fastapi import APIRouter, Query
 
 from app.conversation.schema.conversation_create import ConversationCreate
@@ -11,6 +9,8 @@ from app.conversation.schema.conversation_update import ConversationUpdate
 from app.conversation.service.conversation_service_dep import (
     ConversationServiceDep,
 )
+from common.schema.api_response import ApiResponse
+from common.schema.paginated_response import PaginatedResponse
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 

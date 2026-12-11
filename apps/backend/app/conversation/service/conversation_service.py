@@ -1,8 +1,5 @@
 import uuid
 
-from common.exception.not_found import NotFoundException
-from common.schema.paginated_response import PaginatedResponse
-
 from app.conversation.model.conversation import Conversation
 from app.conversation.repo.conversation_repo import ConversationRepository
 from app.conversation.schema.conversation_create import ConversationCreate
@@ -11,6 +8,8 @@ from app.conversation.schema.conversation_update import ConversationUpdate
 from app.conversation.service.conversation_service_base import (
     ConversationServiceBase,
 )
+from common.exception.not_found import NotFoundException
+from common.schema.paginated_response import PaginatedResponse
 
 
 class ConversationService(ConversationServiceBase):

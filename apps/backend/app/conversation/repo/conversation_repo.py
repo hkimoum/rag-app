@@ -1,14 +1,14 @@
 import uuid
 from typing import Annotated
 
-from core.database import SessionDep
 from fastapi import Depends
 from sqlmodel import Session, col, func, select
-from utils.utc_datetime import get_datetime_utc
 
 from app.conversation.model.conversation import Conversation
 from app.conversation.schema.conversation_create import ConversationCreate
 from app.conversation.schema.conversation_update import ConversationUpdate
+from core.database import SessionDep
+from utils.utc_datetime import get_datetime_utc
 
 
 class ConversationRepository:

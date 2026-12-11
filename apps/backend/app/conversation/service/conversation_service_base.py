@@ -1,11 +1,10 @@
 import uuid
 from abc import ABC, abstractmethod
 
-from common.schema.paginated_response import PaginatedResponse
-
 from app.conversation.schema.conversation_create import ConversationCreate
 from app.conversation.schema.conversation_read import ConversationRead
 from app.conversation.schema.conversation_update import ConversationUpdate
+from common.schema.paginated_response import PaginatedResponse
 
 
 class ConversationServiceBase(ABC):

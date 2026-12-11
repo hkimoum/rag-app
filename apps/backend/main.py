@@ -1,6 +1,7 @@
+from fastapi import FastAPI
+
 from app.router import register_routers
 from common.exception import register_exception_handlers
-from fastapi import FastAPI
 
 app = FastAPI()
 
