@@ -1,7 +1,7 @@
 from logging.config import fileConfig
 
 from alembic import context
-from app.conversation.model.conversation import Conversation
+from app.conversation.model.conversation import Conversation  # noqa: F401  registers the table for autogenerate
 from core.config import settings
 from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel

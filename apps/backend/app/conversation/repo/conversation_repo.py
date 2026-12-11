@@ -1,49 +1,58 @@
+import uuid
 from typing import Annotated
 
+from core.database import SessionDep
 from fastapi import Depends
-from sqlmodel import Session, col, delete, select
+from sqlmodel import Session, col, func, select
+from utils.utc_datetime import get_datetime_utc
 
 from app.conversation.model.conversation import Conversation
-from core.database import SessionDep
+from app.conversation.schema.conversation_create import ConversationCreate
+from app.conversation.schema.conversation_update import ConversationUpdate
 
 
 class ConversationRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def get_conversations(self) -> list[Conversation]:
-        statement = select(Conversation).order_by(col(Conversation.created_at).desc())
+    def count_conversations(self) -> int:
+        statement = select(func.count()).select_from(Conversation)
+        return self.session.exec(statement).one()
+
+    def get_conversations(self, offset: int, limit: int) -> list[Conversation]:
+        statement = (
+            select(Conversation)
+            .order_by(col(Conversation.created_at).desc())
+            .offset(offset)
+            .limit(limit)
+        )
         return list(self.session.exec(statement).all())
 
-    def get_conversation(self, conversation_id: str) -> Conversation | None:
-        statement = select(Conversation).where(Conversation.id == conversation_id)
-        return self.session.exec(statement).first()
+    def get_conversation(self, conversation_id: uuid.UUID) -> Conversation | None:
+        return self.session.get(Conversation, conversation_id)
 
-    def create_conversation(self, conversation: Conversation) -> Conversation:
-        self.session.add(conversation)
-        self.session.flush()
-        self.session.refresh(conversation)
-        return conversation
+    def create_conversation(self, conversation_in: ConversationCreate) -> Conversation:
+        db_conversation = Conversation.model_validate(conversation_in)
+        self.session.add(db_conversation)
+        self.session.commit()
+        self.session.refresh(db_conversation)
+        return db_conversation
 
     def update_conversation(
-        self, conversation_id: str, updated_conversation: Conversation
+        self, db_conversation: Conversation, conversation_in: ConversationUpdate
     ) -> Conversation:
-        existing_conversation = self.get_conversation(conversation_id)
+        conversation_data = conversation_in.model_dump(exclude_unset=True)
+        db_conversation.sqlmodel_update(
+            conversation_data, update={"updated_at": get_datetime_utc()}
+        )
+        self.session.add(db_conversation)
+        self.session.commit()
+        self.session.refresh(db_conversation)
+        return db_conversation
 
-        if existing_conversation is None:
-            return None
-
-        for key, value in updated_conversation.model_dump(exclude_unset=True).items():
-            setattr(existing_conversation, key, value)
-
-        self.session.flush()
-        self.session.refresh(existing_conversation)
-        return existing_conversation
-
-    def delete_conversation(self, conversation_id: str) -> bool:
-        statement = delete(Conversation).where(Conversation.id == conversation_id)
-        result = self.session.exec(statement)
-        return result.rowcount > 0
+    def delete_conversation(self, db_conversation: Conversation) -> None:
+        self.session.delete(db_conversation)
+        self.session.commit()
 
 
 def get_conversation_repository(session: SessionDep) -> ConversationRepository:
