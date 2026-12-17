@@ -4,6 +4,10 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import '../styles.css'
+import { TooltipProvider } from '#/components/ui/tooltip'
+import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
+import AppSidebar from '#/components/sidebar/sidebar'
+import { getSidebarState } from '#/utils/sidebar-state'
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -12,7 +16,14 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <>
-      <Outlet />
+      <TooltipProvider>
+        <SidebarProvider defaultOpen={getSidebarState()}>
+          <AppSidebar />
+          <SidebarInset>
+            <Outlet />
+          </SidebarInset>
+        </SidebarProvider>
+      </TooltipProvider>
       <TanStackDevtools
         config={{
           position: 'bottom-right',
