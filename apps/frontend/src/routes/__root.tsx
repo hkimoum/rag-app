@@ -8,6 +8,7 @@ import { TooltipProvider } from '#/components/ui/tooltip'
 import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
 import AppSidebar from '#/components/sidebar/sidebar'
 import { getSidebarState } from '#/utils/sidebar-state'
+import { ThemeProvider } from 'next-themes'
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -16,14 +17,21 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <>
-      <TooltipProvider>
-        <SidebarProvider defaultOpen={getSidebarState()}>
-          <AppSidebar />
-          <SidebarInset>
-            <Outlet />
-          </SidebarInset>
-        </SidebarProvider>
-      </TooltipProvider>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <TooltipProvider>
+          <SidebarProvider defaultOpen={getSidebarState()}>
+            <AppSidebar />
+            <SidebarInset>
+              <Outlet />
+            </SidebarInset>
+          </SidebarProvider>
+        </TooltipProvider>
+      </ThemeProvider>
       <TanStackDevtools
         config={{
           position: 'bottom-right',

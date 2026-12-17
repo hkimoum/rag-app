@@ -6,7 +6,8 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarTrigger,
-} from '@/components/ui/sidebar'
+} from '#/components/ui/sidebar'
+import ThemeToggle from '#/components/theme/theme-toggle.tsx'
 
 export default function AppSidebar() {
   return (
@@ -20,7 +21,9 @@ export default function AppSidebar() {
       <SidebarContent />
       <SidebarFooter>
         <SidebarMenu>
-          <SidebarMenuItem></SidebarMenuItem>
+          <SidebarMenuItem>
+            <ThemeToggle />
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
