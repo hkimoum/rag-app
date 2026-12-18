@@ -12,7 +12,7 @@ export default function ConversationInterface() {
   const { messages, sendMessage, setMessages, status, stop, regenerate } =
     useChat<Message>({
       transport: new DefaultChatTransport({
-        api: 'http://localhost:8000/api/chat',
+        api: 'http://localhost:8000/api/v1/chat',
       }),
       onFinish: ({ message, isAbort }) => {
         if (isAbort) markMessageStopped(message.id)

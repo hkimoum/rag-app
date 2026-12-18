@@ -2,7 +2,7 @@ import warnings
 from pathlib import Path
 from typing import Self
 
-from pydantic import PostgresDsn, field_validator, model_validator
+from pydantic import PostgresDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     DATABASE_URL: PostgresDsn
     FASTAPI_ENV: str = "development"
     FASTAPI_API_V1_PATH: str = "/api/v1"
+
+    MISTRAL_API_KEY: SecretStr
+    TAVILY_API_KEY: SecretStr
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod

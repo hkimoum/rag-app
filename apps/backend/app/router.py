@@ -2,20 +2,20 @@ from typing import Any
 
 from fastapi import APIRouter, FastAPI
 
+from app.chat.api.router import v1 as chat_v1_router
 from app.conversation.api.router import v1 as conversation_v1_router
 from common.schema.api_response import ApiResponse
 
-# Document the enveloped 422 (common/exception/validation_error.py) instead of
-# FastAPI's default {"detail": [...]} schema.
-router = APIRouter(
-    responses={
-        422: {
-            "model": ApiResponse[list[dict[str, Any]]],
-            "description": "Validation Error",
-        }
+ENVELOPED_VALIDATION_ERROR_RESPONSE = {
+    422: {
+        "model": ApiResponse[list[dict[str, Any]]],
+        "description": "Validation Error",
     }
-)
+}
+
+router = APIRouter(responses=ENVELOPED_VALIDATION_ERROR_RESPONSE)
 router.include_router(conversation_v1_router)
+router.include_router(chat_v1_router)
 
 
 def register_routers(app: FastAPI) -> None:

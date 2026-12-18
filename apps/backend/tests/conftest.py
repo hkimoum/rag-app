@@ -1,0 +1,102 @@
+import os
+import uuid
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from testcontainers.community.postgres import PostgresContainer
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+postgres = PostgresContainer("postgres:17", password="test-only", dbname="rag_app_test", driver=None)
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    postgres.start()
+    os.environ["DATABASE_URL"] = postgres.get_connection_url()
+    command.upgrade(Config(str(BACKEND_DIR / "alembic.ini")), "head")
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    postgres.stop()
+
+
+@pytest.fixture(autouse=True)
+def empty_tables() -> None:
+    from sqlalchemy import make_url, text
+
+    from core.database import engine
+
+    test_database = make_url(postgres.get_connection_url())
+    target = (engine.url.host, engine.url.port, engine.url.database)
+    expected = (test_database.host, test_database.port, test_database.database)
+    if target != expected:
+        pytest.exit(f"Refusing to TRUNCATE {target}: not the test container {expected}", returncode=1)
+
+    with engine.begin() as connection:
+        connection.execute(text("TRUNCATE conversation"))
+
+
+@pytest.fixture
+def client():
+    from fastapi.testclient import TestClient
+
+    from main import app
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def read_committed_conversation() -> Callable:
+    from sqlmodel import Session
+
+    from app.conversation.model.conversation import Conversation
+    from core.database import engine
+
+    def read(conversation_id: str | uuid.UUID) -> Conversation | None:
+        with Session(engine) as session:
+            return session.get(Conversation, uuid.UUID(str(conversation_id)))
+
+    return read
+
+
+@pytest.fixture
+def insert_conversation() -> Callable:
+    from sqlmodel import Session
+
+    from app.conversation.model.conversation import Conversation
+    from core.database import engine
+    from utils.utc_datetime import get_datetime_utc
+
+    def insert(
+        title: str = "Seeded",
+        description: str = "seed row",
+        created_at: datetime | None = None,
+    ) -> Conversation:
+        timestamp = created_at or get_datetime_utc()
+        conversation = Conversation(
+            title=title, description=description, created_at=timestamp, updated_at=timestamp
+        )
+        with Session(engine) as session:
+            session.add(conversation)
+            session.commit()
+            session.refresh(conversation)
+        return conversation
+
+    return insert
+
+
+@pytest.fixture
+def run_sql() -> Callable:
+    from sqlalchemy import text
+
+    from core.database import engine
+
+    def run(statement: str, **params) -> None:
+        with engine.begin() as connection:
+            connection.execute(text(statement), params)
+
+    return run

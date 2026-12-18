@@ -32,7 +32,10 @@ class ConversationRepository:
         return self.session.get(Conversation, conversation_id)
 
     def create_conversation(self, conversation_in: ConversationCreate) -> Conversation:
-        db_conversation = Conversation.model_validate(conversation_in)
+        now = get_datetime_utc()
+        db_conversation = Conversation.model_validate(
+            conversation_in, update={"created_at": now, "updated_at": now}
+        )
         self.session.add(db_conversation)
         self.session.commit()
         self.session.refresh(db_conversation)
