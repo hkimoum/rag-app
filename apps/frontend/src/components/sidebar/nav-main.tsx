@@ -6,6 +6,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '#/components/ui/sidebar'
+import Conversations from '#/features/conversation/components/conversations'
 
 export default function NavMain() {
   return (
@@ -18,6 +19,7 @@ export default function NavMain() {
             <span>New Conversation</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
+        <Conversations />
       </SidebarMenu>
     </SidebarGroup>
   )

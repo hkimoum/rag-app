@@ -1,16 +1,12 @@
-import { Button } from '#/components/ui/button'
+import ConversationInterface from '#/features/conversation/components/conversation-interface'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold">Welcome to TanStack Start</h1>
-      <p className="mt-4 text-lg">
-        Edit <code>src/routes/index.tsx</code> to get started.
-      </p>
-      <Button onClick={() => console.log('Hello !')}>Say Hello!</Button>
+    <div className="h-dvh w-full">
+      <ConversationInterface />
     </div>
   )
 }

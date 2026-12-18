@@ -9,6 +9,7 @@ import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
 import AppSidebar from '#/components/sidebar/sidebar'
 import { getSidebarState } from '#/utils/sidebar-state'
 import { ThemeProvider } from 'next-themes'
+import { Toaster } from '#/components/ui/toast'
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -28,6 +29,7 @@ function RootComponent() {
             <AppSidebar />
             <SidebarInset>
               <Outlet />
+              <Toaster />
             </SidebarInset>
           </SidebarProvider>
         </TooltipProvider>
