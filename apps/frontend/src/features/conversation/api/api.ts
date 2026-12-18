@@ -5,7 +5,9 @@ import type { Conversation, ConversationResponse } from '../conversation.type'
 export async function getConversations(): Promise<
   PaginatedResponse<Conversation>
 > {
-  const response = await fetch('http://localhost:8000/api/v1/conversations/?page=1&size=10')
+  const response = await fetch(
+    'http://localhost:8000/api/v1/conversations/?page=1&size=10',
+  )
   if (!response.ok) throw new Error('Failed to fetch conversations')
 
   const body: ApiResponse<PaginatedResponse<ConversationResponse>> =

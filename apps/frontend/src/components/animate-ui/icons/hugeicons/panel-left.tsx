@@ -1,15 +1,16 @@
-'use client';
+'use client'
 
-import { motion, type Variants } from 'motion/react';
+import { motion } from 'motion/react'
+import type { Variants } from 'motion/react'
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
-  type IconProps,
-} from '@animate-ui/react/icons';
+} from '@animate-ui/react/icons'
+import type { IconProps } from '@animate-ui/react/icons'
 
-type PanelLeftProps = IconProps<keyof typeof animations>;
+type PanelLeftProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -23,11 +24,11 @@ const animations = {
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: PanelLeftProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -57,11 +58,11 @@ function IconComponent({ size, ...props }: PanelLeftProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function PanelLeft(props: PanelLeftProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -70,4 +71,4 @@ export {
   PanelLeft as PanelLeftIcon,
   type PanelLeftProps,
   type PanelLeftProps as PanelLeftIconProps,
-};
+}
