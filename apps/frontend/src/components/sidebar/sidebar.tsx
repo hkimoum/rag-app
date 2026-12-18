@@ -5,9 +5,10 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarTrigger,
 } from '#/components/ui/sidebar'
 import ThemeToggle from '#/components/theme/theme-toggle.tsx'
+import NavMain from './nav-main'
+import SidebarBrandTrigger from './sidebar-trigger'
 
 export default function AppSidebar() {
   return (
@@ -16,9 +17,11 @@ export default function AppSidebar() {
       className="group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:*:data-[slot=sidebar-inner]:bg-background"
     >
       <SidebarHeader>
-        <SidebarTrigger />
+        <SidebarBrandTrigger />
       </SidebarHeader>
-      <SidebarContent />
+      <SidebarContent>
+        <NavMain />
+      </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>

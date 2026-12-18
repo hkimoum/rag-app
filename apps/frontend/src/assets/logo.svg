@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 8 64 64" width="64" height="64" role="img" aria-label="RAG icon">
+  <defs>
+    <linearGradient id="facet-top-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A5B4FC" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="facet-top-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="facet-bottom-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#312E81" />
+    </linearGradient>
+    <linearGradient id="facet-bottom-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3730A3" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+  </defs>
+
+  
+  <g stroke="#FFFFFF" stroke-width="1" stroke-linejoin="round">
+    
+    <polygon points="46,10 16,40 46,44" fill="url(#facet-top-left)" />
+    
+    <polygon points="46,10 76,40 46,44" fill="url(#facet-top-right)" />
+    
+    <polygon points="16,40 46,70 46,44" fill="url(#facet-bottom-left)" />
+    
+    <polygon points="76,40 46,70 46,44" fill="url(#facet-bottom-right)" />
+    
+    <polygon points="46,10 61,25 46,44" fill="#C7D2FE" fill-opacity="0.85" />
+    
+    <polygon points="46,44 61,25 76,40" fill="#1E1B4B" fill-opacity="0.18" />
+  </g>
+
+</svg>
