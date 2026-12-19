@@ -20,6 +20,7 @@ export default function Conversation({ conversationId }: ConversationProps) {
   )
   const { messages, sendMessage, setMessages, status, stop, regenerate } =
     useChat<Message>({
+      id: conversationId,
       transport: new DefaultChatTransport({
         api: 'http://localhost:8000/api/v1/chat',
       }),

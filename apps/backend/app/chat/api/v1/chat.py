@@ -21,7 +21,7 @@ async def chat(
 ) -> AsyncIterator[ServerSentEvent]:
     """Run the agent and stream its events as an AI SDK UI message stream."""
     response.headers["x-vercel-ai-ui-message-stream"] = "v1"
-    config: RunnableConfig = {"configurable": {"thread_id": "1"}}
+    config: RunnableConfig = {"configurable": {"thread_id": request.id}}
     agent_input = {
         "messages": [{"role": "user", "content": last_user_text(request.messages)}]
     }

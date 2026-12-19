@@ -19,7 +19,7 @@ You have access to an internet search tool as your primary means of gathering in
 Use this to run an internet search for a given query. You can specify the max number of results to return, the topic, and whether raw content should be included.
 """
 
-model = ChatMistralAI(api_key=settings.MISTRAL_API_KEY, model="mistral-small-latest")
+model = ChatMistralAI(api_key=settings.MISTRAL_API_KEY, model_name="mistral-small-latest")
 
 
 def get_agent(checkpointer: CheckpointerDep):
