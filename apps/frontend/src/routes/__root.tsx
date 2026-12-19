@@ -1,0 +1,50 @@
+import { Outlet, createRootRoute } from '@tanstack/react-router'
+
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { TanStackDevtools } from '@tanstack/react-devtools'
+
+import '#/styles.css'
+import { TooltipProvider } from '#/components/ui/tooltip'
+import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
+import AppSidebar from '#/components/sidebar/sidebar'
+import { getSidebarState } from '#/utils/sidebar-state'
+import { ThemeProvider } from 'next-themes'
+import { Toaster } from '#/components/ui/toast'
+
+export const Route = createRootRoute({
+  component: RootComponent,
+})
+
+function RootComponent() {
+  return (
+    <>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <TooltipProvider>
+          <SidebarProvider defaultOpen={getSidebarState()}>
+            <AppSidebar />
+            <SidebarInset>
+              <Outlet />
+              <Toaster />
+            </SidebarInset>
+          </SidebarProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+      <TanStackDevtools
+        config={{
+          position: 'bottom-right',
+        }}
+        plugins={[
+          {
+            name: 'TanStack Router',
+            render: <TanStackRouterDevtoolsPanel />,
+          },
+        ]}
+      />
+    </>
+  )
+}
