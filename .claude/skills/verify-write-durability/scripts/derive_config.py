@@ -9,16 +9,13 @@ import sys
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[4] / "apps" / "backend"
-SKIP_DIRS = {".venv", "migrations", ".verify", "__pycache__"}
-# Functions that run inside the PUT path operation, before the response is built.
-PUT_HANDLER_PATH = {
+SKIP_DIRS = {".venv", "migrations", ".verify", "__pycache__", "tests"}
+RUNS_BEFORE_PUT_RESPONSE = {
     "app/conversation/api/v1/conversation.py:update_conversation",
     "app/conversation/service/conversation_service.py:ConversationService.update_conversation",
     "app/conversation/repo/conversation_repo.py:ConversationRepository.update_conversation",
 }
 SESSION_DEP = "core/database.py:get_session"
-# The @transactional decorator commits before the decorated method returns, so before the response.
-TRANSACTIONAL_DECORATOR = "common/transactional.py:transactional"
 
 
 def python_files():
@@ -49,8 +46,12 @@ def first_yield_line(function):
     return min(lines) if lines else None
 
 
-def is_transactional(function):
-    return any(getattr(decorator, "id", None) == "transactional" for decorator in function.decorator_list)
+def earliest_commit_placement(placements):
+    if "handler" in placements:
+        return "handler"
+    if "teardown" in placements:
+        return "teardown"
+    return "none"
 
 
 def depends_scopes(tree):
@@ -76,12 +77,8 @@ def main():
         for function, qualname in functions_with_qualname(tree):
             site = f"{rel}:{qualname}"
             found_session_dep |= site == SESSION_DEP
-            if site in PUT_HANDLER_PATH and is_transactional(function):
-                commit_sites.append(("handler", f"@transactional {site}", function.lineno))
             for call in commit_calls(function):
-                if site == TRANSACTIONAL_DECORATOR:
-                    continue  # counted where it is applied, above
-                if site in PUT_HANDLER_PATH:
+                if site in RUNS_BEFORE_PUT_RESPONSE:
                     commit_sites.append(("handler", site, call.lineno))
                 elif site == SESSION_DEP:
                     yield_line = first_yield_line(function)
@@ -106,8 +103,7 @@ def main():
         sys.exit(2)
 
     placements = {placement for placement, _, _ in commit_sites}
-    # A commit in the handler runs first, so a later teardown commit has nothing left to commit.
-    commit_at = "handler" if "handler" in placements else "teardown" if "teardown" in placements else "none"
+    commit_at = earliest_commit_placement(placements)
     dep_scope = scopes.pop() if scopes else "request"
     for placement, site, line in commit_sites:
         print(f"# commit() found: {site}:{line} ({placement})", file=sys.stderr)

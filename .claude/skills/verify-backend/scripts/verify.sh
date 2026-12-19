@@ -24,6 +24,12 @@ load_state() { [ -f "$STATE" ] || die "no running instance (run: verify.sh up)";
 
 db_url() { echo "postgresql://postgres:$PG_PASSWORD@127.0.0.1:$PG_PORT/rag_app"; }
 
+save_state_for_cleanup() { printf "$@" >> "$STATE"; }
+
+api_usable() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$API_PORT/api/v1/conversations/")" = 200 ]
+}
+
 cmd_up() {
   [ -f "$STATE" ] && die "an instance is already recorded in $STATE; run doctor or down first"
   command -v docker >/dev/null || die "docker not on PATH"
@@ -40,8 +46,7 @@ cmd_up() {
   docker run -d --rm --name "$PG_CONTAINER" -e POSTGRES_PASSWORD="$PG_PASSWORD" -e POSTGRES_DB=rag_app \
     -p 127.0.0.1::5432 "$PG_IMAGE" >/dev/null
   PG_PORT="$(docker port "$PG_CONTAINER" 5432/tcp | head -1 | sed 's/.*://')"
-  # Record state now so `down` can clean up even if a later step fails.
-  printf 'RUN_ID=%s\nPG_CONTAINER=%s\nPG_PORT=%s\nEVIDENCE=%s\n' "$RUN_ID" "$PG_CONTAINER" "$PG_PORT" "$EVIDENCE" > "$STATE"
+  save_state_for_cleanup 'RUN_ID=%s\nPG_CONTAINER=%s\nPG_PORT=%s\nEVIDENCE=%s\n' "$RUN_ID" "$PG_CONTAINER" "$PG_PORT" "$EVIDENCE"
 
   # Ready means TCP accepts queries. During init the entrypoint's temp server listens on the socket only.
   for _ in $(seq 60); do
@@ -58,15 +63,13 @@ cmd_up() {
   (cd "$BACKEND" && DATABASE_URL="$(db_url)" exec "$(venv_python)" -m uvicorn main:app --host 127.0.0.1 --port "$API_PORT") \
     > "$EVIDENCE/server.log" 2>&1 &
   API_PID=$!
-  printf 'API_PORT=%s\nAPI_PID=%s\nGIT_REV=%s\n' "$API_PORT" "$API_PID" "$(git -C "$REPO" rev-parse --short HEAD)" >> "$STATE"
+  save_state_for_cleanup 'API_PORT=%s\nAPI_PID=%s\nGIT_REV=%s\n' "$API_PORT" "$API_PID" "$(git -C "$REPO" rev-parse --short HEAD)"
 
-  # Usable = the list endpoint answers 200, which needs the app, the DB connection and the migrated table.
   for _ in $(seq 60); do
-    [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$API_PORT/api/v1/conversations/")" = 200 ] && break
+    api_usable && break
     sleep 1
   done
-  [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$API_PORT/api/v1/conversations/")" = 200 ] \
-    || die "API not usable, see $EVIDENCE/server.log (verify.sh down to clean up)"
+  api_usable || die "API not usable, see $EVIDENCE/server.log (verify.sh down to clean up)"
 
   echo "ready: http://127.0.0.1:$API_PORT  db=127.0.0.1:$PG_PORT  evidence=$EVIDENCE"
 }
@@ -84,7 +87,6 @@ cmd_doctor() {
   [ "$ok" = 1 ] || exit 1
 }
 
-# call <label> <METHOD> <path> [json-body]: records request, status and body to $EVIDENCE/<label>.txt
 cmd_call() {
   load_state
   [ $# -ge 3 ] || die "usage: call <label> <METHOD> <path> [json-body]"
@@ -94,7 +96,6 @@ cmd_call() {
   { echo "> $method $path"; [ -n "$body" ] && echo "> $body"; echo; curl "${args[@]}"; } | tee "$out"
 }
 
-# sql <label> <query>: read the stored state directly, the second view for mutation proofs
 cmd_sql() {
   load_state
   [ $# -eq 2 ] || die "usage: sql <label> <query>"

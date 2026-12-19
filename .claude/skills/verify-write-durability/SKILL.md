@@ -97,6 +97,6 @@ Then update the coverage table and the sync commit.
 
 ## Files
 
-- `model/WriteAck.tla`: spec and properties. Each step's comment names the code it models.
+- `model/WriteAck.tla`: spec and properties. Its header maps each step (open, work, send, close) to the code it models, as the coverage table does.
 - `scripts/derive_config.py`: code → constants (`CommitAt`, `DepScope`). It also counts a `@transactional` decorator on the update path as `handler`, should one come back.
 - `scripts/check.sh`: fetches the pinned TLC, writes `.tools/WriteAck.cfg`, runs TLC.

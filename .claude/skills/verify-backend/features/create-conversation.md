@@ -20,7 +20,7 @@ Preconditions:
 
 - Baseline state (empty table).
 
-- **Create.** Run `$V call create-ok POST /api/v1/conversations/ '{"title":"Verify run","description":"created by verify-backend"}'`. Expect `HTTP 200`, `message` `Conversation created successfully`, and `data` with a UUID `id`, the same title and description, and `created_at` equal to `updated_at`.
+- **Create.** Run `$V call create-ok POST /api/v1/conversations/ '{"title":"Verify run","description":"created by verify-backend"}'`. Expect `HTTP 200`, `message` `Conversation created successfully`, and `data` with a UUID `id`, the same title and description, and `updated_at` equal to `created_at`.
 - **Default description.** Run `$V call create-default POST /api/v1/conversations/ '{"title":"No description"}'`. Expect `HTTP 200` with `"description":"Description of the conversation"`.
 - **Validation.** Run `$V call create-422-empty POST /api/v1/conversations/ '{"title":""}'` and `$V call create-422-missing POST /api/v1/conversations/ '{}'`. Expect `HTTP 422` with `loc` `["body","title"]`.
 - **Persistence.** Run `$V sql create-rows "select id,title,description from conversation order by created_at"` and `$V call create-list GET /api/v1/conversations/`. Both must show the conversations created above.

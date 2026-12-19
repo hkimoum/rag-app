@@ -25,7 +25,7 @@ EXTENDS Naturals, Sequences
 CONSTANTS
   Clients,        \* each client PUTs its own name as the title, then GETs
   CommitAt,       \* where session.commit() runs on the PUT path:
-                  \*   "none"     - nowhere (code at sync commit)
+                  \*   "none"     - nowhere
                   \*   "handler"  - inside the repo or service, before return
                   \*   "teardown" - in get_session, after `yield`
   DepScope,       \* scope of Depends(get_session): "request" | "function"
@@ -36,119 +36,110 @@ ASSUME DepScope \in {"request", "function"}
 ASSUME CommitMayFail \in BOOLEAN
 
 NoOne == <<"nobody", "none">>  \* a tuple, so TLC can compare it with request ids
-Seed  == "seed"                                   \* title before any PUT
+TitleBeforeAnyPut  == "seed"
+Undecided == 0
 Reqs  == {<<c, k>> : c \in Clients, k \in {"put", "get"}}
 Put(c) == <<c, "put">>
 Get(c) == <<c, "get">>
 
 VARIABLES
-  committed,  \* titles in commit order. Last(committed) is what other sessions read.
-  lock,       \* request holding the row lock (taken by UPDATE at flush), or NoOne
-  pending,    \* requests whose open tx holds an uncommitted UPDATE
-  opened, worked, sent, closed,  \* lifecycle flags, one per request
-  status,     \* HTTP status each request will answer (0 = not decided yet)
-  seen,       \* title a GET read inside its session
-  cl,         \* client progress
-  got         \* title each client received from its GET
+  committed, rowLockHolder, uncommittedPuts,
+  opened, worked, sent, closed,
+  status, titleReadByGet, clientState, titleReceived
 
-vars == <<committed, lock, pending, opened, worked, sent, closed, status, seen, cl, got>>
+vars == <<committed, rowLockHolder, uncommittedPuts, opened, worked, sent, closed, status, titleReadByGet, clientState, titleReceived>>
+
+LatestCommitted == committed[Len(committed)]
 
 Init ==
-  /\ committed = <<Seed>>
-  /\ lock = NoOne
-  /\ pending = {}
+  /\ committed = <<TitleBeforeAnyPut>>
+  /\ rowLockHolder = NoOne
+  /\ uncommittedPuts = {}
   /\ opened = [r \in Reqs |-> FALSE]
   /\ worked = [r \in Reqs |-> FALSE]
   /\ sent   = [r \in Reqs |-> FALSE]
   /\ closed = [r \in Reqs |-> FALSE]
-  /\ status = [r \in Reqs |-> 0]
-  /\ seen   = [r \in Reqs |-> Seed]
-  /\ cl  = [c \in Clients |-> "start"]
-  /\ got = [c \in Clients |-> Seed]
+  /\ status = [r \in Reqs |-> Undecided]
+  /\ titleReadByGet   = [r \in Reqs |-> TitleBeforeAnyPut]
+  /\ clientState  = [c \in Clients |-> "start"]
+  /\ titleReceived = [c \in Clients |-> TitleBeforeAnyPut]
 
 ----------------------------------------------------------------------------
-(* Client side *)
-
 SendPut(c) ==
-  /\ cl[c] = "start"
-  /\ cl' = [cl EXCEPT ![c] = "putSent"]
+  /\ clientState[c] = "start"
+  /\ clientState' = [clientState EXCEPT ![c] = "putSent"]
   /\ opened' = [opened EXCEPT ![Put(c)] = TRUE]
-  /\ UNCHANGED <<committed, lock, pending, worked, sent, closed, status, seen, got>>
+  /\ UNCHANGED <<committed, rowLockHolder, uncommittedPuts, worked, sent, closed, status, titleReadByGet, titleReceived>>
 
 RecvPut(c) ==
-  /\ cl[c] = "putSent"
+  /\ clientState[c] = "putSent"
   /\ sent[Put(c)]
-  /\ cl' = [cl EXCEPT ![c] = IF status[Put(c)] = 200 THEN "putOk" ELSE "putFailed"]
-  /\ UNCHANGED <<committed, lock, pending, opened, worked, sent, closed, status, seen, got>>
+  /\ clientState' = [clientState EXCEPT ![c] = IF status[Put(c)] = 200 THEN "putOk" ELSE "putFailed"]
+  /\ UNCHANGED <<committed, rowLockHolder, uncommittedPuts, opened, worked, sent, closed, status, titleReadByGet, titleReceived>>
 
-\* The race window: the client only sends its GET after it has the PUT's 200.
 SendGet(c) ==
-  /\ cl[c] = "putOk"
-  /\ cl' = [cl EXCEPT ![c] = "getSent"]
+  /\ clientState[c] = "putOk"
+  /\ clientState' = [clientState EXCEPT ![c] = "getSent"]
   /\ opened' = [opened EXCEPT ![Get(c)] = TRUE]
-  /\ UNCHANGED <<committed, lock, pending, worked, sent, closed, status, seen, got>>
+  /\ UNCHANGED <<committed, rowLockHolder, uncommittedPuts, worked, sent, closed, status, titleReadByGet, titleReceived>>
 
 RecvGet(c) ==
-  /\ cl[c] = "getSent"
+  /\ clientState[c] = "getSent"
   /\ sent[Get(c)]
-  /\ cl' = [cl EXCEPT ![c] = "getDone"]
-  /\ got' = [got EXCEPT ![c] = seen[Get(c)]]
-  /\ UNCHANGED <<committed, lock, pending, opened, worked, sent, closed, status, seen>>
+  /\ clientState' = [clientState EXCEPT ![c] = "getDone"]
+  /\ titleReceived' = [titleReceived EXCEPT ![c] = titleReadByGet[Get(c)]]
+  /\ UNCHANGED <<committed, rowLockHolder, uncommittedPuts, opened, worked, sent, closed, status, titleReadByGet>>
 
 ----------------------------------------------------------------------------
-(* Server side *)
-
-\* GET: one SELECT in a fresh session. Under READ COMMITTED it sees only committed data.
 WorkGet(r) ==
   /\ r[2] = "get" /\ opened[r] /\ ~worked[r]
   /\ worked' = [worked EXCEPT ![r] = TRUE]
-  /\ seen'   = [seen EXCEPT ![r] = committed[Len(committed)]]
+  /\ titleReadByGet'   = [titleReadByGet EXCEPT ![r] = LatestCommitted]
   /\ status' = [status EXCEPT ![r] = 200]
-  /\ UNCHANGED <<committed, lock, pending, opened, sent, closed, cl, got>>
+  /\ UNCHANGED <<committed, rowLockHolder, uncommittedPuts, opened, sent, closed, clientState, titleReceived>>
 
 \* PUT: the UPDATE at flush waits for the row lock (Postgres blocks the second writer).
 WorkPut(r) ==
   /\ r[2] = "put" /\ opened[r] /\ ~worked[r]
-  /\ lock = NoOne
+  /\ rowLockHolder = NoOne
   /\ worked' = [worked EXCEPT ![r] = TRUE]
   /\ IF CommitAt = "handler"
-       THEN \/ /\ committed' = Append(committed, r[1])      \* commit succeeds, lock freed
+       THEN \/ /\ committed' = Append(committed, r[1])
                /\ status' = [status EXCEPT ![r] = 200]
-               /\ UNCHANGED <<lock, pending>>
-            \/ /\ CommitMayFail                              \* commit raises -> 500
+               /\ UNCHANGED <<rowLockHolder, uncommittedPuts>>
+            \/ /\ CommitMayFail
                /\ status' = [status EXCEPT ![r] = 500]
-               /\ UNCHANGED <<committed, lock, pending>>
-       ELSE /\ lock' = r                                     \* flushed, not committed
-            /\ pending' = pending \union {r}
+               /\ UNCHANGED <<committed, rowLockHolder, uncommittedPuts>>
+       ELSE /\ rowLockHolder' = r
+            /\ uncommittedPuts' = uncommittedPuts \union {r}
             /\ status' = [status EXCEPT ![r] = 200]
             /\ UNCHANGED committed
-  /\ UNCHANGED <<opened, sent, closed, seen, cl, got>>
+  /\ UNCHANGED <<opened, sent, closed, titleReadByGet, clientState, titleReceived>>
 
 Send(r) ==
   /\ worked[r] /\ ~sent[r]
   /\ DepScope = "request" \/ closed[r]
   /\ sent' = [sent EXCEPT ![r] = TRUE]
-  /\ UNCHANGED <<committed, lock, pending, opened, worked, closed, status, seen, cl, got>>
+  /\ UNCHANGED <<committed, rowLockHolder, uncommittedPuts, opened, worked, closed, status, titleReadByGet, clientState, titleReceived>>
 
-\* Exit code after `yield` in get_session.
 Close(r) ==
   /\ worked[r] /\ ~closed[r]
   /\ DepScope = "function" \/ sent[r]
   /\ closed' = [closed EXCEPT ![r] = TRUE]
-  /\ IF r \in pending /\ CommitAt = "teardown"
+  /\ IF r \in uncommittedPuts /\ CommitAt = "teardown"
        THEN \/ /\ committed' = Append(committed, r[1])
                /\ UNCHANGED status
             \/ /\ CommitMayFail
                /\ UNCHANGED committed
                \* Exit code raising before the response is sent turns it into a 500.
                /\ status' = IF sent[r] THEN status ELSE [status EXCEPT ![r] = 500]
-       ELSE UNCHANGED <<committed, status>>                  \* close() rolls back
-  /\ pending' = pending \ {r}
-  /\ lock' = IF lock = r THEN NoOne ELSE lock
-  /\ UNCHANGED <<opened, worked, sent, seen, cl, got>>
+       ELSE UNCHANGED <<committed, status>>
+  /\ uncommittedPuts' = uncommittedPuts \ {r}
+  /\ rowLockHolder' = IF rowLockHolder = r THEN NoOne ELSE rowLockHolder
+  /\ UNCHANGED <<opened, worked, sent, titleReadByGet, clientState, titleReceived>>
 
 Done ==
-  /\ \A c \in Clients : cl[c] \in {"putFailed", "getDone"}
+  /\ \A c \in Clients : clientState[c] \in {"putFailed", "getDone"}
   /\ \A r \in Reqs : opened[r] => closed[r]
 
 Next ==
@@ -159,22 +150,18 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 ----------------------------------------------------------------------------
-(* Properties *)
-
 Pos(v) == {i \in 1..Len(committed) : committed[i] = v}
 
-\* A 200 for a PUT whose request has fully finished means the title was committed.
 AckedPutIsDurable ==
   \A c \in Clients :
     (sent[Put(c)] /\ status[Put(c)] = 200 /\ closed[Put(c)]) => Pos(c) # {}
 
-\* After a 200 for its PUT, a client's GET returns its own title or one committed later.
 ReadYourWrites ==
   \A c \in Clients :
-    cl[c] = "getDone" => \E i \in Pos(c), j \in Pos(got[c]) : j >= i
+    clientState[c] = "getDone" => \E i \in Pos(c), j \in Pos(titleReceived[c]) : j >= i
 
 TypeOK ==
-  /\ lock \in Reqs \union {NoOne}
-  /\ pending \subseteq Reqs
-  /\ \A r \in Reqs : status[r] \in {0, 200, 500}
+  /\ rowLockHolder \in Reqs \union {NoOne}
+  /\ uncommittedPuts \subseteq Reqs
+  /\ \A r \in Reqs : status[r] \in {Undecided, 200, 500}
 =============================================================================
