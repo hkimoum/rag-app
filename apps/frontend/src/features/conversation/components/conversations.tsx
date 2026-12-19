@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { conversationsQueryOptions } from '../api/queries'
+import { conversationsQueryOptions } from '#/features/conversation/api/queries'
 import { toast } from '#/components/ui/toast'
-import ConversationsLoading from './conversations-loading'
+import ConversationsLoading from '#/features/conversation/components/conversations-loading'
+import { SidebarMenuButton, SidebarMenuItem } from '#/components/ui/sidebar'
+import { Link } from '@tanstack/react-router'
 
 export default function Conversations() {
   const { data, isPending, isError, error } = useQuery(
@@ -23,13 +25,21 @@ export default function Conversations() {
   if (!data || data.items.length === 0) return null
 
   return (
-    <ul>
+    <>
       {data.items.map((conversation) => (
-        <li key={conversation.id}>
-          <h2>{conversation.title}</h2>
-          <p>{conversation.description}</p>
-        </li>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            render={
+              <Link
+                to="/$conversationId"
+                params={{ conversationId: conversation.id }}
+              >
+                {conversation.title.split(' ')[0]}
+              </Link>
+            }
+          ></SidebarMenuButton>
+        </SidebarMenuItem>
       ))}
-    </ul>
+    </>
   )
 }

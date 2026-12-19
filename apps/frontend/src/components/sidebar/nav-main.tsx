@@ -7,6 +7,7 @@ import {
   SidebarMenuItem,
 } from '#/components/ui/sidebar'
 import Conversations from '#/features/conversation/components/conversations'
+import { Link } from '@tanstack/react-router'
 
 export default function NavMain() {
   return (
@@ -14,7 +15,10 @@ export default function NavMain() {
       <SidebarGroupLabel>Conversation</SidebarGroupLabel>
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton tooltip="New Conversation">
+          <SidebarMenuButton
+            tooltip="New Conversation"
+            render={<Link to="/" />}
+          >
             <SquarePenIcon />
             <span>New Conversation</span>
           </SidebarMenuButton>

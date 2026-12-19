@@ -1,4 +1,4 @@
-import ConversationInterface from '#/features/conversation/components/conversation-interface'
+import NewConversation from '#/features/conversation/components/new-conversation'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({ component: Home })
@@ -6,7 +6,7 @@ export const Route = createFileRoute('/')({ component: Home })
 function Home() {
   return (
     <div className="h-dvh w-full">
-      <ConversationInterface />
+      <NewConversation />
     </div>
   )
 }

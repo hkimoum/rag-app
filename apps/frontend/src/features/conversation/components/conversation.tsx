@@ -7,8 +7,17 @@ import { DefaultChatTransport } from 'ai'
 import type { Message } from '#/features/messages/message.type'
 import { useState } from 'react'
 import ConversationForm from '#/features/conversation/components/form/conversation-form'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { conversationQueryOptions } from '../api/queries'
 
-export default function ConversationInterface() {
+interface ConversationProps {
+  conversationId: string
+}
+
+export default function Conversation({ conversationId }: ConversationProps) {
+  const { data: conversation } = useSuspenseQuery(
+    conversationQueryOptions(conversationId),
+  )
   const { messages, sendMessage, setMessages, status, stop, regenerate } =
     useChat<Message>({
       transport: new DefaultChatTransport({
@@ -45,7 +54,10 @@ export default function ConversationInterface() {
     <MessageScrollerProvider>
       <div className="relative flex h-full w-full flex-col gap-4 [[data-slot=preview]:has(&)]:bg-background [[data-slot=preview]:has(&)>div]:p-0!">
         <div className="flex h-full w-full flex-col gap-4">
-          <ConversationHeader />
+          <ConversationHeader
+            title={conversation.title}
+            description={conversation.description}
+          />
           <Messages messages={messages} busy={busy} regenerate={regenerate} />
           <div className="px-4 lg:px-[20%] pb-8">
             <ConversationForm

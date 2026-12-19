@@ -13,3 +13,8 @@ export type ConversationResponse = Omit<
   created_at: string
   updated_at: string
 }
+
+export type CreateConversation = Omit<
+  Conversation,
+  'id' | 'createdAt' | 'updatedAt'
+>
