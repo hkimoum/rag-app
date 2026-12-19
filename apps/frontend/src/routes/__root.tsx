@@ -3,7 +3,7 @@ import { Outlet, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
-import '../styles.css'
+import '#/styles.css'
 import { TooltipProvider } from '#/components/ui/tooltip'
 import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
 import AppSidebar from '#/components/sidebar/sidebar'

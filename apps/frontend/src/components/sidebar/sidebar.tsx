@@ -7,8 +7,8 @@ import {
   SidebarMenuItem,
 } from '#/components/ui/sidebar'
 import ThemeToggle from '#/components/theme/theme-toggle.tsx'
-import NavMain from './nav-main'
-import SidebarBrandTrigger from './sidebar-trigger'
+import NavMain from '#/components/sidebar/nav-main'
+import SidebarBrandTrigger from '#/components/sidebar/sidebar-trigger'
 
 export default function AppSidebar() {
   return (

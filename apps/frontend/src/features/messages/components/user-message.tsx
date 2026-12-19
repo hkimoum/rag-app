@@ -5,9 +5,9 @@ import { getMessageText } from '@/lib/ai'
 import { MESSAGE_ANIMATIONS } from '@/lib/message-animation'
 import { PencilIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import type { Message as MessageType } from '../message.type'
-import CopyMessageAction from './actions/copy-message-action'
-import MessageAction from './actions/message-action'
+import type { Message as MessageType } from '#/features/messages/message.type'
+import CopyMessageAction from '#/features/messages/components/actions/copy-message-action'
+import MessageAction from '#/features/messages/components/actions/message-action'
 
 const MotionMessageScrollerItem = motion.create(MessageScrollerItem)
 

@@ -1,5 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
-import { getConversation, getConversations } from './api'
+import {
+  getConversation,
+  getConversations,
+} from '#/features/conversation/api/api'
 
 export const conversationsQueryOptions = queryOptions({
   queryKey: ['conversations'],

@@ -8,7 +8,7 @@ import type { Message } from '#/features/messages/message.type'
 import { useState } from 'react'
 import ConversationForm from '#/features/conversation/components/form/conversation-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { conversationQueryOptions } from '../api/queries'
+import { conversationQueryOptions } from '#/features/conversation/api/queries'
 
 interface ConversationProps {
   conversationId: string

@@ -4,7 +4,7 @@ import type {
   Conversation,
   ConversationResponse,
   CreateConversation,
-} from '../conversation.type'
+} from '#/features/conversation/conversation.type'
 
 const CONVERSATION_API = import.meta.env.VITE_V1_API_URL + '/conversations/'
 
