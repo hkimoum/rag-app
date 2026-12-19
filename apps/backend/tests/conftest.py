@@ -36,7 +36,7 @@ def empty_tables() -> None:
         pytest.exit(f"Refusing to TRUNCATE {target}: not the test container {expected}", returncode=1)
 
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE conversation"))
+        connection.execute(text("TRUNCATE message, conversation"))
 
 
 @pytest.fixture
