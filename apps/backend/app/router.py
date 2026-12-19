@@ -4,6 +4,7 @@ from fastapi import APIRouter, FastAPI
 
 from app.chat.api.router import v1 as chat_v1_router
 from app.conversation.api.router import v1 as conversation_v1_router
+from app.message.api.router import v1 as message_v1_router
 from common.schema.api_response import ApiResponse
 
 ENVELOPED_VALIDATION_ERROR_RESPONSE = {
@@ -15,6 +16,7 @@ ENVELOPED_VALIDATION_ERROR_RESPONSE = {
 
 router = APIRouter(responses=ENVELOPED_VALIDATION_ERROR_RESPONSE)
 router.include_router(conversation_v1_router)
+router.include_router(message_v1_router)
 router.include_router(chat_v1_router)
 
 
