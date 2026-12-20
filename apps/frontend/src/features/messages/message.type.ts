@@ -22,3 +22,10 @@ export type MessageDataParts = {
 
 export type Message = UIMessage<MessageMetadata, MessageDataParts>
 export type MessagePart = Message['parts'][number]
+
+export type MessageResponse = {
+  id: string
+  role: string
+  content: string
+  created_at: string
+}

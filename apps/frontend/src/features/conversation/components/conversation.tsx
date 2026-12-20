@@ -7,20 +7,26 @@ import { DefaultChatTransport } from 'ai'
 import type { Message } from '#/features/messages/message.type'
 import { useState } from 'react'
 import ConversationForm from '#/features/conversation/components/form/conversation-form'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { conversationQueryOptions } from '#/features/conversation/api/queries'
+import { messagesQueryOptions } from '#/features/messages/api/queries'
 
 interface ConversationProps {
   conversationId: string
 }
 
 export default function Conversation({ conversationId }: ConversationProps) {
+  const queryClient = useQueryClient()
   const { data: conversation } = useSuspenseQuery(
     conversationQueryOptions(conversationId),
+  )
+  const { data: initialMessages } = useSuspenseQuery(
+    messagesQueryOptions(conversationId),
   )
   const { messages, sendMessage, setMessages, status, stop, regenerate } =
     useChat<Message>({
       id: conversationId,
+      messages: initialMessages,
       transport: new DefaultChatTransport({
         api: 'http://localhost:8000/api/v1/chat',
       }),
@@ -48,6 +54,9 @@ export default function Conversation({ conversationId }: ConversationProps) {
       return
     }
     void sendMessage({ text: userMessage.trim() })
+    queryClient.invalidateQueries({
+      queryKey: ['messages', { conversationId }],
+    })
     setUserMessage('')
   }
 
