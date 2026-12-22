@@ -13,6 +13,4 @@ def get_message_service(
     return MessageService(repository)
 
 
-MessageServiceDep = Annotated[
-    MessageServiceBase, Depends(get_message_service)
-]
+MessageServiceDep = Annotated[MessageServiceBase, Depends(get_message_service)]

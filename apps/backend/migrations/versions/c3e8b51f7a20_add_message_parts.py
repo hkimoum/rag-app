@@ -5,6 +5,7 @@ Revises: a41c7e9d2b05
 Create Date: 2026-12-22 15:00:00.000000
 
 """
+
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -20,7 +21,9 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     op.add_column(
         "message",
-        sa.Column("parts", JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")),
+        sa.Column(
+            "parts", JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")
+        ),
     )
     # Rows saved before this column only kept their text.
     op.execute(

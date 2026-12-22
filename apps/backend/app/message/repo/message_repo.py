@@ -37,6 +37,4 @@ def get_message_repository(session: SessionDep) -> MessageRepository:
     return MessageRepository(session)
 
 
-MessageRepositoryDep = Annotated[
-    MessageRepository, Depends(get_message_repository)
-]
+MessageRepositoryDep = Annotated[MessageRepository, Depends(get_message_repository)]

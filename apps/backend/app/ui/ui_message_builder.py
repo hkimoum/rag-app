@@ -63,7 +63,11 @@ class UIMessageBuilder:
         if chunk_type == "tool-input-available":
             part.update(state="input-available", input=chunk.get("input"))
         elif chunk_type == "tool-input-error":
-            part.update(state="output-error", input=chunk.get("input"), errorText=chunk["errorText"])
+            part.update(
+                state="output-error",
+                input=chunk.get("input"),
+                errorText=chunk["errorText"],
+            )
         elif chunk_type == "tool-output-available" and not chunk.get("preliminary"):
             part.update(state="output-available", output=chunk.get("output"))
         elif chunk_type == "tool-output-error":

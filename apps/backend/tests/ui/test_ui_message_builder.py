@@ -4,11 +4,34 @@ SEARCH_TURN = [
     {"type": "start", "messageId": "run-1"},
     {"type": "start-step"},
     {"type": "tool-input-start", "toolCallId": "call_1", "toolName": "web_search"},
-    {"type": "tool-input-available", "toolCallId": "call_1", "toolName": "web_search", "input": {"query": "q"}},
-    {"type": "data-todos", "id": "todos", "data": [{"content": "search", "status": "in_progress"}]},
-    {"type": "tool-output-available", "toolCallId": "call_1", "output": "par", "preliminary": True},
-    {"type": "tool-output-available", "toolCallId": "call_1", "output": "partial results"},
-    {"type": "source-url", "sourceId": "https://a.dev", "url": "https://a.dev", "title": "A"},
+    {
+        "type": "tool-input-available",
+        "toolCallId": "call_1",
+        "toolName": "web_search",
+        "input": {"query": "q"},
+    },
+    {
+        "type": "data-todos",
+        "id": "todos",
+        "data": [{"content": "search", "status": "in_progress"}],
+    },
+    {
+        "type": "tool-output-available",
+        "toolCallId": "call_1",
+        "output": "par",
+        "preliminary": True,
+    },
+    {
+        "type": "tool-output-available",
+        "toolCallId": "call_1",
+        "output": "partial results",
+    },
+    {
+        "type": "source-url",
+        "sourceId": "https://a.dev",
+        "url": "https://a.dev",
+        "title": "A",
+    },
     {"type": "finish-step"},
     {"type": "data-progress", "data": {"step": 2}, "transient": True},
     {"type": "start-step"},
@@ -19,7 +42,11 @@ SEARCH_TURN = [
     {"type": "text-delta", "id": "1", "delta": "The "},
     {"type": "text-delta", "id": "1", "delta": "answer"},
     {"type": "text-end", "id": "1"},
-    {"type": "data-todos", "id": "todos", "data": [{"content": "search", "status": "completed"}]},
+    {
+        "type": "data-todos",
+        "id": "todos",
+        "data": [{"content": "search", "status": "completed"}],
+    },
     {"type": "message-metadata", "messageMetadata": {"model": "m"}},
     {"type": "finish-step"},
     {"type": "finish", "finishReason": "stop"},
@@ -40,8 +67,17 @@ def test_builder_folds_a_search_turn_into_ui_message_parts():
             "input": {"query": "q"},
             "output": "partial results",
         },
-        {"type": "data-todos", "id": "todos", "data": [{"content": "search", "status": "completed"}]},
-        {"type": "source-url", "sourceId": "https://a.dev", "url": "https://a.dev", "title": "A"},
+        {
+            "type": "data-todos",
+            "id": "todos",
+            "data": [{"content": "search", "status": "completed"}],
+        },
+        {
+            "type": "source-url",
+            "sourceId": "https://a.dev",
+            "url": "https://a.dev",
+            "title": "A",
+        },
         {"type": "step-start"},
         {"type": "reasoning", "text": "thinking", "state": "done"},
         {"type": "text", "text": "The answer", "state": "done"},
@@ -51,10 +87,27 @@ def test_builder_folds_a_search_turn_into_ui_message_parts():
 
 def test_builder_keeps_tool_errors():
     builder = UIMessageBuilder()
-    builder.add({"type": "tool-input-start", "toolCallId": "call_2", "toolName": "fetch"})
-    builder.add({"type": "tool-input-available", "toolCallId": "call_2", "toolName": "fetch", "input": {}})
-    builder.add({"type": "tool-output-error", "toolCallId": "call_2", "errorText": "timeout"})
+    builder.add(
+        {"type": "tool-input-start", "toolCallId": "call_2", "toolName": "fetch"}
+    )
+    builder.add(
+        {
+            "type": "tool-input-available",
+            "toolCallId": "call_2",
+            "toolName": "fetch",
+            "input": {},
+        }
+    )
+    builder.add(
+        {"type": "tool-output-error", "toolCallId": "call_2", "errorText": "timeout"}
+    )
 
     assert builder.parts == [
-        {"type": "tool-fetch", "toolCallId": "call_2", "state": "output-error", "input": {}, "errorText": "timeout"}
+        {
+            "type": "tool-fetch",
+            "toolCallId": "call_2",
+            "state": "output-error",
+            "input": {},
+            "errorText": "timeout",
+        }
     ]
