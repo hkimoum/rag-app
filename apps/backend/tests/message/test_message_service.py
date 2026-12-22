@@ -40,3 +40,27 @@ def test_assistant_message_persists_metadata(insert_conversation):
         stored = service.get_messages(conversation.id)[0]
 
     assert stored.metadata_ == metadata
+
+
+def test_messages_persist_parts(insert_conversation):
+    conversation = insert_conversation(title="Parts")
+    tool_part = {
+        "type": "tool-web_search",
+        "toolCallId": "call_1",
+        "state": "output-available",
+        "input": {"query": "q"},
+        "output": "results",
+    }
+    source_part = {"type": "source-url", "sourceId": "u", "url": "u", "title": "U"}
+    text_part = {"type": "text", "text": "Answer", "state": "done"}
+
+    with Session(engine) as session:
+        service = MessageService(MessageRepository(session))
+        service.create_user_message(conversation.id, "Question")
+        service.create_assistant_message(
+            conversation.id, "Answer", parts=[tool_part, source_part, text_part]
+        )
+        user_message, assistant_message = service.get_messages(conversation.id)
+
+    assert user_message.parts == [{"type": "text", "text": "Question"}]
+    assert assistant_message.parts == [tool_part, source_part, text_part]

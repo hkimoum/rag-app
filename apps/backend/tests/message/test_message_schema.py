@@ -32,6 +32,7 @@ def test_create_requires_conversation_id():
         "conversation_id": conversation_id,
         "role": "user",
         "content": "Hello",
+        "parts": [],
         "metadata_": None,
     }
 
@@ -48,6 +49,7 @@ def test_read_contains_requested_fields():
         "id",
         "role",
         "content",
+        "parts",
         "metadata_",
         "created_at",
     }

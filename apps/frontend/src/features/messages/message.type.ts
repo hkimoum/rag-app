@@ -37,6 +37,7 @@ export type MessageResponse = {
   id: string
   role: string
   content: string
+  parts: Message['parts']
   created_at: string
   metadata: MessageMetadataResponse | null
 }

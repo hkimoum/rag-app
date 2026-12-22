@@ -11,7 +11,7 @@ export function toUIMessage(message: MessageResponse): Message {
   return {
     id: message.id,
     role: message.role,
-    parts: [{ type: 'text', text: message.content }],
+    parts: message.parts,
     metadata: {
       model: message.metadata?.model ?? undefined,
       usage: message.metadata?.usage ?? undefined,

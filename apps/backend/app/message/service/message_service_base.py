@@ -1,5 +1,6 @@
 import uuid
 from abc import ABC, abstractmethod
+from typing import Any
 
 from app.message.schema.message_metadata import MessageMetadata
 from app.message.schema.message_read import MessageRead
@@ -12,7 +13,10 @@ class MessageServiceBase(ABC):
 
     @abstractmethod
     def create_user_message(
-        self, conversation_id: uuid.UUID, content: str
+        self,
+        conversation_id: uuid.UUID,
+        content: str,
+        parts: list[dict[str, Any]] | None = None,
     ) -> MessageRead:
         pass
 
@@ -22,5 +26,6 @@ class MessageServiceBase(ABC):
         conversation_id: uuid.UUID,
         content: str,
         metadata: MessageMetadata | None = None,
+        parts: list[dict[str, Any]] | None = None,
     ) -> MessageRead:
         pass

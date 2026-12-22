@@ -4,10 +4,7 @@ import ConversationHeader from '#/features/conversation/components/conversation-
 
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
-import type {
-  Message,
-  MessageMetadata,
-} from '#/features/messages/message.type'
+import type { Message, MessageMetadata } from '#/features/messages/message.type'
 import { useEffect, useState } from 'react'
 import ConversationForm from '#/features/conversation/components/form/conversation-form'
 import { useNavigate } from '@tanstack/react-router'
