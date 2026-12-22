@@ -20,5 +20,14 @@ export type MessageDataParts = {
   'non-standard': unknown
 }
 
-export type Message = UIMessage<MessageMetadata, MessageDataParts>
+export type Message = UIMessage<MessageMetadata, MessageDataParts> & {
+  createdAt?: Date
+}
 export type MessagePart = Message['parts'][number]
+
+export type MessageResponse = {
+  id: string
+  role: string
+  content: string
+  created_at: string
+}

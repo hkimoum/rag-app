@@ -25,7 +25,7 @@ export default function Conversations() {
   if (!data || data.items.length === 0) return null
 
   return (
-    <>
+    <span className="group-data-[collapsible=icon]:hidden">
       {data.items.map((conversation) => (
         <SidebarMenuItem>
           <SidebarMenuButton
@@ -33,13 +33,17 @@ export default function Conversations() {
               <Link
                 to="/$conversationId"
                 params={{ conversationId: conversation.id }}
+                activeProps={{
+                  className:
+                    'bg-sidebar-accent text-sidebar-accent-foreground font-medium',
+                }}
               >
-                {conversation.title.split(' ')[0]}
+                {conversation.title}
               </Link>
             }
           ></SidebarMenuButton>
         </SidebarMenuItem>
       ))}
-    </>
+    </span>
   )
 }

@@ -1,0 +1,22 @@
+import uuid
+from abc import ABC, abstractmethod
+
+from app.message.schema.message_read import MessageRead
+
+
+class MessageServiceBase(ABC):
+    @abstractmethod
+    def get_messages(self, conversation_id: uuid.UUID) -> list[MessageRead]:
+        pass
+
+    @abstractmethod
+    def create_user_message(
+        self, conversation_id: uuid.UUID, content: str
+    ) -> MessageRead:
+        pass
+
+    @abstractmethod
+    def create_assistant_message(
+        self, conversation_id: uuid.UUID, content: str
+    ) -> MessageRead:
+        pass

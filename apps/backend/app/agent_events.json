@@ -1,0 +1,447 @@
+[
+  {
+    "type": "event",
+    "method": "values",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700531845,
+      "data": {
+        "messages": [
+          "content='Hello, my name is Omar' additional_kwargs={} response_metadata={} id='b1519601-e441-4253-80bf-b8bcef79a2c7'",
+          "content=[{'type': 'text', 'text': 'Hello, Omar! How can I assist you today?', 'index': 0}] additional_kwargs={} response_metadata={'model_provider': 'mistralai', 'model_name': 'mistral-small-latest', 'finish_reason': 'stop', 'output_version': 'v1'} id='lc_run--01a28ecf-7068-732d-8202-ef1352c62be6' tool_calls=[] invalid_tool_calls=[] usage_metadata={'input_tokens': 265, 'output_tokens': 12, 'total_tokens': 277}",
+          "content='What is my name ?' additional_kwargs={} response_metadata={} id='2fe4cab6-c3a7-42de-a5a3-02e949ad7a54'",
+          "content=[{'type': 'text', 'text': 'Your name is Omar!', 'index': 0}] additional_kwargs={} response_metadata={'model_provider': 'mistralai', 'model_name': 'mistral-small-latest', 'finish_reason': 'stop', 'output_version': 'v1'} id='lc_run--01a28ecf-a79b-71f4-8a02-8d24b22dc561' tool_calls=[] invalid_tool_calls=[] usage_metadata={'input_tokens': 284, 'output_tokens': 6, 'total_tokens': 290}",
+          "content='hey' additional_kwargs={} response_metadata={} id='9e63adc5-b8c5-4a3b-aad1-eaa1fef18f0b'",
+          "content=[{'type': 'text', 'text': 'Hey! How can I help you today? 😊', 'index': 0}] additional_kwargs={} response_metadata={'model_provider': 'mistralai', 'model_name': 'mistral-small-latest', 'finish_reason': 'stop', 'output_version': 'v1'} id='lc_run--01a28f49-d2a4-77c2-a47a-468e76acdc54' tool_calls=[] invalid_tool_calls=[] usage_metadata={'input_tokens': 293, 'output_tokens': 13, 'total_tokens': 306}",
+          "content='helllo' additional_kwargs={} response_metadata={} id='d88a8f9b-caf2-4d58-bf2b-9cacb54e788d'"
+        ]
+      },
+      "interrupts": []
+    },
+    "seq": 1
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532435,
+      "data": [
+        {
+          "event": "message-start",
+          "role": "ai",
+          "id": "lc_run--01a28f4d-3689-7338-a5b2-d0844e060ed3",
+          "metadata": {
+            "provider": "mistralai"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 2
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532435,
+      "data": [
+        {
+          "event": "content-block-start",
+          "index": 0,
+          "content": {
+            "type": "text",
+            "text": ""
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 3
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532435,
+      "data": [
+        {
+          "event": "content-block-delta",
+          "index": 0,
+          "delta": {
+            "type": "text-delta",
+            "text": "Hello"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 4
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532443,
+      "data": [
+        {
+          "event": "content-block-delta",
+          "index": 0,
+          "delta": {
+            "type": "text-delta",
+            "text": " again! How can"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 5
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532460,
+      "data": [
+        {
+          "event": "content-block-delta",
+          "index": 0,
+          "delta": {
+            "type": "text-delta",
+            "text": " I assist you today"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 6
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532487,
+      "data": [
+        {
+          "event": "content-block-delta",
+          "index": 0,
+          "delta": {
+            "type": "text-delta",
+            "text": "?"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 7
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532496,
+      "data": [
+        {
+          "event": "content-block-delta",
+          "index": 0,
+          "delta": {
+            "type": "text-delta",
+            "text": " 😊"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 8
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532496,
+      "data": [
+        {
+          "event": "content-block-finish",
+          "index": 0,
+          "content": {
+            "type": "text",
+            "text": "Hello again! How can I assist you today? 😊"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 9
+  },
+  {
+    "type": "event",
+    "method": "messages",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532497,
+      "data": [
+        {
+          "event": "message-finish",
+          "finish_reason": "stop",
+          "usage": {
+            "input_tokens": 310,
+            "output_tokens": 14,
+            "total_tokens": 324
+          },
+          "metadata": {
+            "model_provider": "mistralai",
+            "model_name": "mistral-small-latest",
+            "finish_reason": "stop"
+          }
+        },
+        {
+          "ls_integration": "langchain_chat_model",
+          "thread_id": "8f8bc44e-8565-4589-8229-dd0238cc0877",
+          "langgraph_step": 10,
+          "langgraph_node": "model",
+          "langgraph_triggers": [
+            "branch:to:model"
+          ],
+          "langgraph_path": [
+            "__pregel_pull",
+            "model"
+          ],
+          "langgraph_checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "checkpoint_ns": "model:a10dc3ae-0780-e5f9-9164-d7dee000d5fa",
+          "ls_provider": "mistral",
+          "ls_model_name": "mistral-small-latest",
+          "ls_model_type": "chat",
+          "ls_temperature": 0.7,
+          "lc_versions": {
+            "langchain-core": "1.9.5",
+            "langchain": "1.7.0",
+            "langchain-mistralai": "1.2.1"
+          },
+          "run_id": "01a28f4d-3689-7338-a5b2-d0844e060ed3"
+        }
+      ]
+    },
+    "seq": 10
+  },
+  {
+    "type": "event",
+    "method": "values",
+    "params": {
+      "namespace": [],
+      "timestamp": 1797700532588,
+      "data": {
+        "messages": [
+          "content='Hello, my name is Omar' additional_kwargs={} response_metadata={} id='b1519601-e441-4253-80bf-b8bcef79a2c7'",
+          "content=[{'type': 'text', 'text': 'Hello, Omar! How can I assist you today?', 'index': 0}] additional_kwargs={} response_metadata={'model_provider': 'mistralai', 'model_name': 'mistral-small-latest', 'finish_reason': 'stop', 'output_version': 'v1'} id='lc_run--01a28ecf-7068-732d-8202-ef1352c62be6' tool_calls=[] invalid_tool_calls=[] usage_metadata={'input_tokens': 265, 'output_tokens': 12, 'total_tokens': 277}",
+          "content='What is my name ?' additional_kwargs={} response_metadata={} id='2fe4cab6-c3a7-42de-a5a3-02e949ad7a54'",
+          "content=[{'type': 'text', 'text': 'Your name is Omar!', 'index': 0}] additional_kwargs={} response_metadata={'model_provider': 'mistralai', 'model_name': 'mistral-small-latest', 'finish_reason': 'stop', 'output_version': 'v1'} id='lc_run--01a28ecf-a79b-71f4-8a02-8d24b22dc561' tool_calls=[] invalid_tool_calls=[] usage_metadata={'input_tokens': 284, 'output_tokens': 6, 'total_tokens': 290}",
+          "content='hey' additional_kwargs={} response_metadata={} id='9e63adc5-b8c5-4a3b-aad1-eaa1fef18f0b'",
+          "content=[{'type': 'text', 'text': 'Hey! How can I help you today? 😊', 'index': 0}] additional_kwargs={} response_metadata={'model_provider': 'mistralai', 'model_name': 'mistral-small-latest', 'finish_reason': 'stop', 'output_version': 'v1'} id='lc_run--01a28f49-d2a4-77c2-a47a-468e76acdc54' tool_calls=[] invalid_tool_calls=[] usage_metadata={'input_tokens': 293, 'output_tokens': 13, 'total_tokens': 306}",
+          "content='helllo' additional_kwargs={} response_metadata={} id='d88a8f9b-caf2-4d58-bf2b-9cacb54e788d'",
+          "content=[{'type': 'text', 'text': 'Hello again! How can I assist you today? 😊', 'index': 0}] additional_kwargs={} response_metadata={'model_provider': 'mistralai', 'model_name': 'mistral-small-latest', 'finish_reason': 'stop', 'output_version': 'v1'} id='lc_run--01a28f4d-3689-7338-a5b2-d0844e060ed3' tool_calls=[] invalid_tool_calls=[] usage_metadata={'input_tokens': 310, 'output_tokens': 14, 'total_tokens': 324}"
+        ]
+      },
+      "interrupts": []
+    },
+    "seq": 11
+  }
+]

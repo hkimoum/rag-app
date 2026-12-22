@@ -1,71 +1,60 @@
-import { MessageScrollerProvider } from '#/components/ui/message-scroller'
-import Messages from '#/features/messages/components/messages'
 import ConversationHeader from '#/features/conversation/components/conversation-header'
-
-import { useChat } from '@ai-sdk/react'
-import { DefaultChatTransport } from 'ai'
-import type { Message } from '#/features/messages/message.type'
+import NewConversationForm from '#/features/conversation/components/form/new-conversation-form'
 import { useState } from 'react'
-import ConversationForm from '#/features/conversation/components/form/conversation-form'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createConversationMutationOptions } from '#/features/conversation/api/mutations'
+import MessagesEmpty from '#/features/messages/components/messages-empty'
+import { useNavigate } from '@tanstack/react-router'
 
 export default function NewConversation() {
-  const { messages, sendMessage, setMessages, status, stop, regenerate } =
-    useChat<Message>({
-      transport: new DefaultChatTransport({
-        api: 'http://localhost:8000/api/v1/chat',
-      }),
-      onFinish: ({ message, isAbort }) => {
-        if (isAbort) markMessageStopped(message.id)
-      },
-    })
-
-  function markMessageStopped(messageId: string) {
-    setMessages((current) =>
-      current.map((message) =>
-        message.id === messageId
-          ? { ...message, metadata: { ...message.metadata, stopped: true } }
-          : message,
-      ),
-    )
-  }
-
-  const mutation = useMutation(createConversationMutationOptions)
+  const navigate = useNavigate()
+  const { mutate, isPending } = useMutation(createConversationMutationOptions)
   const [userMessage, setUserMessage] = useState('')
-  const busy = status === 'submitted' || status === 'streaming'
-  const canSend = userMessage.trim().length > 0 && !busy
+  const canSend = userMessage.trim().length > 0 && !isPending
+  const queryClient = useQueryClient()
 
   function onSubmit() {
     if (!canSend) {
       return
     }
-    mutation.mutate({
-      title: userMessage.split(' ')[0],
-      description: 'Placeholder Description',
-    })
-    void sendMessage({ text: userMessage.trim() })
-    setUserMessage('')
+    const message = userMessage.trim()
+    mutate(
+      {
+        title: message.split(/\s+/).slice(0, 5).join(' '),
+        description: 'Placeholder Description',
+      },
+      {
+        onSuccess: (conversation) => {
+          setUserMessage('')
+          queryClient.invalidateQueries({
+            queryKey: ['conversations'],
+          })
+          void navigate({
+            to: '/$conversationId',
+            params: { conversationId: conversation.id },
+            search: { message },
+          })
+        },
+      },
+    )
   }
 
   return (
-    <MessageScrollerProvider>
-      <div className="relative flex h-full w-full flex-col gap-4 [[data-slot=preview]:has(&)]:bg-background [[data-slot=preview]:has(&)>div]:p-0!">
-        <div className="flex h-full w-full flex-col gap-4">
-          <ConversationHeader />
-          <Messages messages={messages} busy={busy} regenerate={regenerate} />
-          <div className="px-4 lg:px-[20%] pb-8">
-            <ConversationForm
-              value={userMessage}
-              canSend={canSend}
-              busy={busy}
-              onStop={stop}
-              onChange={setUserMessage}
-              onSubmit={onSubmit}
-            />
-          </div>
+    <div className="relative flex h-full w-full flex-col gap-4 [[data-slot=preview]:has(&)]:bg-background [[data-slot=preview]:has(&)>div]:p-0!">
+      <div className="flex h-full w-full flex-col gap-4">
+        <ConversationHeader />
+        <div className="min-h-0 flex-1">
+          <MessagesEmpty />
+        </div>
+        <div className="px-4 lg:px-[20%] pb-8">
+          <NewConversationForm
+            value={userMessage}
+            canSend={canSend}
+            onChange={setUserMessage}
+            onSubmit={onSubmit}
+          />
         </div>
       </div>
-    </MessageScrollerProvider>
+    </div>
   )
 }
