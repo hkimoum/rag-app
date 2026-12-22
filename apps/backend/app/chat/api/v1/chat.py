@@ -10,7 +10,9 @@ from langchain_core.runnables import RunnableConfig
 
 from app.agent.factory.agent import AgentDep
 from app.chat.schema.chat_request import ChatRequest
+from app.message.schema.message_metadata import MessageMetadata
 from app.message.service.message_service_dep import MessageServiceDep
+from app.ui.mapper import UIMessageStreamMapper
 from app.ui.ui_message_stream import ui_message_stream
 from app.ui.utils.background_stream import stream_from_background_task
 from app.ui.utils.last_user_text import last_user_text
@@ -33,8 +35,12 @@ async def chat(
     messageSerivce.create_user_message(uuid.UUID(request.id), user_message)
     agent_events = await agent.astream_events(agent_input, version="v3", config=config)
 
+    mapper = UIMessageStreamMapper()
+
     try:
-        async for chunk in stream_from_background_task(ui_message_stream(agent_events)):
+        async for chunk in stream_from_background_task(
+            ui_message_stream(agent_events, mapper)
+        ):
             yield ServerSentEvent(data=chunk)
 
         yield ServerSentEvent(raw_data="[DONE]")
@@ -48,5 +54,7 @@ async def chat(
             content = last_ai.content[0]
             if content["type"] == "text":
                 messageSerivce.create_assistant_message(
-                    uuid.UUID(request.id), content["text"]
+                    uuid.UUID(request.id),
+                    content["text"],
+                    metadata=MessageMetadata.from_usage(mapper.model_name, mapper.usage),
                 )

@@ -10,7 +10,7 @@ export const Route = createFileRoute('/$conversationId')({
   loader: async ({ context: { queryClient }, params: { conversationId } }) => {
     await Promise.all([
       queryClient.ensureQueryData(conversationQueryOptions(conversationId)),
-      queryClient.ensureQueryData(messagesQueryOptions(conversationId)),
+      queryClient.fetchQuery(messagesQueryOptions(conversationId)),
     ])
   },
   component: RouteComponent,

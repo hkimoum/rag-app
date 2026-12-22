@@ -19,7 +19,6 @@ import ReasoningRow from '#/features/messages/components/rows/reasoning-row'
 import PlanRow from '#/features/messages/components/rows/plan-row'
 import ToolRow from '#/features/messages/components/rows/tool-row'
 
-import { Bubble, BubbleContent } from '#/components/ui/bubble'
 import TokenUsage from '#/components/ai/token-usage'
 
 function TracePart({
@@ -97,35 +96,31 @@ export default function AssistantMessage({
         <MessageContent className="gap-3">
           {/* wrapper shrink-wraps the bubble so the footer spans exactly the bubble width */}
           <div className="flex w-fit max-w-[80%] flex-col gap-3">
-            <Bubble variant="default" className="max-w-full">
-              <BubbleContent>
-                {blocks.map((block, index) =>
-                  block.kind === 'trace' ? (
-                    <Trace key={index}>
-                      {block.parts.map((part, partIndex) => (
-                        <TracePart
-                          key={partIndex}
-                          part={part}
-                          running={isStreaming}
-                          stopped={message.metadata?.stopped === true}
-                        />
-                      ))}
-                    </Trace>
-                  ) : (
-                    <PartBlock key={index} part={block.part} />
-                  ),
-                )}
-                <div className="mt-2 justify-end">
-                  {message.metadata?.usage && (
-                    <TokenUsage
-                      total={message.metadata.usage.total_tokens ?? 0}
-                      input={message.metadata.usage.input_tokens ?? 0}
-                      output={message.metadata.usage.output_tokens ?? 0}
+            {blocks.map((block, index) =>
+              block.kind === 'trace' ? (
+                <Trace key={index}>
+                  {block.parts.map((part, partIndex) => (
+                    <TracePart
+                      key={partIndex}
+                      part={part}
+                      running={isStreaming}
+                      stopped={message.metadata?.stopped === true}
                     />
-                  )}
-                </div>
-              </BubbleContent>
-            </Bubble>
+                  ))}
+                </Trace>
+              ) : (
+                <PartBlock key={index} part={block.part} />
+              ),
+            )}
+            {message.metadata?.usage && (
+              <div className="mt-2 flex justify-end">
+                <TokenUsage
+                  total={message.metadata.usage.total_tokens ?? 0}
+                  input={message.metadata.usage.input_tokens ?? 0}
+                  output={message.metadata.usage.output_tokens ?? 0}
+                />
+              </div>
+            )}
             {sources.length > 0 && (
               <div className="flex w-0 min-w-full flex-wrap gap-2">
                 {sources.map((source) => (

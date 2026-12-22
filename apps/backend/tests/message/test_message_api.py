@@ -1,6 +1,7 @@
 from sqlmodel import Session
 
 from app.message.repo.message_repo import MessageRepository
+from app.message.schema.message_metadata import MessageMetadata, TokenUsage
 from app.message.schema.message_create import MessageCreate
 from core.database import engine
 
@@ -27,15 +28,30 @@ def test_get_messages_returns_messages_for_conversation(
                 content="Not included",
             )
         )
+        repository.create_message(
+            MessageCreate(
+                conversation_id=conversation.id,
+                role="assistant",
+                content="Hi",
+                metadata_=MessageMetadata(
+                    model="m", usage=TokenUsage(input_tokens=1, output_tokens=2, total_tokens=3)
+                ),
+            )
+        )
 
     response = client.get(URL.format(conversation.id))
 
     assert response.status_code == 200
     body = response.json()
-    assert body["message"] == "1 message was fetched successfully"
-    assert len(body["data"]) == 1
+    assert body["message"] == "2 messages were fetched successfully"
+    assert len(body["data"]) == 2
     assert body["data"][0]["role"] == "user"
     assert body["data"][0]["content"] == "Hello"
+    assert body["data"][0]["metadata"] is None
+    assert body["data"][1]["metadata"] == {
+        "model": "m",
+        "usage": {"input_tokens": 1, "output_tokens": 2, "total_tokens": 3},
+    }
     assert "conversation_id" not in body["data"][0]
     assert "updated_at" not in body["data"][0]
 

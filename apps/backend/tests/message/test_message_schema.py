@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from app.message.model.message import Message
 from app.message.schema.message_create import MessageCreate
+from app.message.schema.message_metadata import MessageMetadata
 from app.message.schema.message_read import MessageRead
 
 
@@ -31,6 +32,7 @@ def test_create_requires_conversation_id():
         "conversation_id": conversation_id,
         "role": "user",
         "content": "Hello",
+        "metadata_": None,
     }
 
 
@@ -42,4 +44,18 @@ def test_read_contains_requested_fields():
         created_at=datetime.now(),
     )
 
-    assert set(message.model_dump()) == {"id", "role", "content", "created_at"}
+    assert set(message.model_dump()) == {
+        "id",
+        "role",
+        "content",
+        "metadata_",
+        "created_at",
+    }
+
+
+def test_metadata_from_usage_is_none_without_counts():
+    assert MessageMetadata.from_usage("m", {}).usage is None
+    metadata = MessageMetadata.from_usage(
+        "m", {"input_tokens": 1, "output_tokens": 2, "total_tokens": 3, "cache": 9}
+    )
+    assert metadata.usage.total_tokens == 3

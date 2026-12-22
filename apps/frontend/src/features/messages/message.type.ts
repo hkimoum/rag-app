@@ -7,15 +7,22 @@ export interface Todo {
 
 export type IsoDateTime = string
 
+export interface TokenUsage {
+  input_tokens: number
+  output_tokens: number
+  total_tokens: number
+}
+
 export interface MessageMetadata {
   model?: string
   stopped?: boolean
   createdAt?: IsoDateTime
-  usage?: {
-    input_tokens?: number
-    output_tokens?: number
-    total_tokens?: number
-  }
+  usage?: Partial<TokenUsage>
+}
+
+export interface MessageMetadataResponse {
+  model: string | null
+  usage: TokenUsage | null
 }
 
 export type MessageDataParts = {
@@ -31,4 +38,5 @@ export type MessageResponse = {
   role: string
   content: string
   created_at: string
+  metadata: MessageMetadataResponse | null
 }

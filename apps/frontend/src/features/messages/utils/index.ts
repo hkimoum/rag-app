@@ -12,7 +12,11 @@ export function toUIMessage(message: MessageResponse): Message {
     id: message.id,
     role: message.role,
     parts: [{ type: 'text', text: message.content }],
-    metadata: { createdAt: message.created_at },
+    metadata: {
+      model: message.metadata?.model ?? undefined,
+      usage: message.metadata?.usage ?? undefined,
+      createdAt: message.created_at,
+    },
   }
 }
 
