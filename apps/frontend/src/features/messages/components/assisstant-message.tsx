@@ -14,9 +14,13 @@ import type {
   MessagePart,
   Message as MessageType,
 } from '#/features/messages/message.type'
+import { formatMessageTime } from '#/features/messages/utils'
 import ReasoningRow from '#/features/messages/components/rows/reasoning-row'
 import PlanRow from '#/features/messages/components/rows/plan-row'
 import ToolRow from '#/features/messages/components/rows/tool-row'
+
+import { Bubble, BubbleContent } from '#/components/ui/bubble'
+import TokenUsage from '#/components/ai/token-usage'
 
 function TracePart({
   part,
@@ -91,46 +95,70 @@ export default function AssistantMessage({
     <MessageScrollerItem messageId={message.id}>
       <Message>
         <MessageContent className="gap-3">
-          {blocks.map((block, index) =>
-            block.kind === 'trace' ? (
-              <Trace key={index}>
-                {block.parts.map((part, partIndex) => (
-                  <TracePart
-                    key={partIndex}
-                    part={part}
-                    running={isStreaming}
-                    stopped={message.metadata?.stopped === true}
-                  />
+          {/* wrapper shrink-wraps the bubble so the footer spans exactly the bubble width */}
+          <div className="flex w-fit max-w-[80%] flex-col gap-3">
+            <Bubble variant="default" className="max-w-full">
+              <BubbleContent>
+                {blocks.map((block, index) =>
+                  block.kind === 'trace' ? (
+                    <Trace key={index}>
+                      {block.parts.map((part, partIndex) => (
+                        <TracePart
+                          key={partIndex}
+                          part={part}
+                          running={isStreaming}
+                          stopped={message.metadata?.stopped === true}
+                        />
+                      ))}
+                    </Trace>
+                  ) : (
+                    <PartBlock key={index} part={block.part} />
+                  ),
+                )}
+                <div className="mt-2 justify-end">
+                  {message.metadata?.usage && (
+                    <TokenUsage
+                      total={message.metadata.usage.total_tokens ?? 0}
+                      input={message.metadata.usage.input_tokens ?? 0}
+                      output={message.metadata.usage.output_tokens ?? 0}
+                    />
+                  )}
+                </div>
+              </BubbleContent>
+            </Bubble>
+            {sources.length > 0 && (
+              <div className="flex w-0 min-w-full flex-wrap gap-2">
+                {sources.map((source) => (
+                  <Source href={source.url} key={source.url}>
+                    <SourceTrigger showFavicon />
+                    <SourceContent
+                      title={source.title ?? 'Source'}
+                      description=""
+                    />
+                  </Source>
                 ))}
-              </Trace>
-            ) : (
-              <PartBlock key={index} part={block.part} />
-            ),
-          )}
-          {sources.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {sources.map((source) => (
-                <Source href={source.url} key={source.url}>
-                  <SourceTrigger showFavicon />
-                  <SourceContent
-                    title={source.title ?? 'Source'}
-                    description=""
-                  />
-                </Source>
-              ))}
-            </div>
-          )}
-          <MessageFooter className="px-0">
-            <CopyMessageAction message={getMessageText(message)} />
-            <FeedbackMessageAction />
-            <MessageAction
-              onClick={regenerate}
-              label="Retry"
-              disabled={isStreaming}
-            >
-              <RefreshCcwIcon />
-            </MessageAction>
-          </MessageFooter>
+              </div>
+            )}
+            <MessageFooter className="w-full justify-between gap-3 px-0">
+              <time
+                className="leading-none"
+                dateTime={message.createdAt?.toISOString()}
+              >
+                {message.createdAt && formatMessageTime(message.createdAt)}
+              </time>
+              <section className="flex items-center">
+                <CopyMessageAction message={getMessageText(message)} />
+                <FeedbackMessageAction />
+                <MessageAction
+                  onClick={regenerate}
+                  label="Retry"
+                  disabled={isStreaming}
+                >
+                  <RefreshCcwIcon />
+                </MessageAction>
+              </section>
+            </MessageFooter>
+          </div>
         </MessageContent>
       </Message>
     </MessageScrollerItem>

@@ -6,7 +6,7 @@ from common.exception import register_exception_handlers
 
 app = FastAPI()
 
-origins = ["http://localhost:3000"]
+origins = ["http://localhost:3001"]
 
 app.add_middleware(
     CORSMiddleware,

@@ -5,18 +5,23 @@ import ConversationHeader from '#/features/conversation/components/conversation-
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
 import type { Message } from '#/features/messages/message.type'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ConversationForm from '#/features/conversation/components/form/conversation-form'
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { conversationQueryOptions } from '#/features/conversation/api/queries'
 import { messagesQueryOptions } from '#/features/messages/api/queries'
 
 interface ConversationProps {
   conversationId: string
+  initialUserMessage?: string
 }
 
-export default function Conversation({ conversationId }: ConversationProps) {
-  const queryClient = useQueryClient()
+export default function Conversation({
+  conversationId,
+  initialUserMessage,
+}: ConversationProps) {
+  const navigate = useNavigate()
   const { data: conversation } = useSuspenseQuery(
     conversationQueryOptions(conversationId),
   )
@@ -49,14 +54,26 @@ export default function Conversation({ conversationId }: ConversationProps) {
   const busy = status === 'submitted' || status === 'streaming'
   const canSend = userMessage.trim().length > 0 && !busy
 
+  useEffect(() => {
+    const message = initialUserMessage?.trim()
+
+    if (!message) return
+
+    void navigate({
+      to: '/$conversationId',
+      params: { conversationId },
+      search: { message: undefined },
+      replace: true,
+    })
+
+    void sendMessage({ text: message })
+  }, [conversationId, initialUserMessage, navigate, sendMessage])
+
   function onSubmit() {
     if (!canSend) {
       return
     }
     void sendMessage({ text: userMessage.trim() })
-    queryClient.invalidateQueries({
-      queryKey: ['messages', { conversationId }],
-    })
     setUserMessage('')
   }
 

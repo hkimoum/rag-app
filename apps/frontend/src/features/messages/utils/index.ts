@@ -8,7 +8,23 @@ export function toUIMessage(message: MessageResponse): Message {
     id: message.id,
     role: message.role,
     parts: [{ type: 'text', text: message.content }],
+    createdAt: new Date(message.created_at),
   }
+}
+
+// Today: "14:05". Same year: "Dec 22, 14:05". Older: "Dec 22, 2025, 14:05".
+export function formatMessageTime(date: Date): string {
+  const now = new Date()
+  const time = { hour: '2-digit', minute: '2-digit' } as const
+  if (date.toDateString() === now.toDateString())
+    return date.toLocaleTimeString([], time)
+
+  const day = {
+    month: 'short',
+    day: 'numeric',
+    year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+  } as const
+  return date.toLocaleString([], { ...day, ...time })
 }
 
 function isUIMessageRole(role: string): role is Message['role'] {
