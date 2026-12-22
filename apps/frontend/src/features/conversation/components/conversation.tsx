@@ -4,7 +4,10 @@ import ConversationHeader from '#/features/conversation/components/conversation-
 
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
-import type { Message } from '#/features/messages/message.type'
+import type {
+  Message,
+  MessageMetadata,
+} from '#/features/messages/message.type'
 import { useEffect, useState } from 'react'
 import ConversationForm from '#/features/conversation/components/form/conversation-form'
 import { useNavigate } from '@tanstack/react-router'
@@ -36,18 +39,28 @@ export default function Conversation({
         api: 'http://localhost:8000/api/v1/chat',
       }),
       onFinish: ({ message, isAbort }) => {
-        if (isAbort) markMessageStopped(message.id)
+        patchMetadata(message.id, {
+          createdAt: new Date().toISOString(),
+          ...(isAbort && { stopped: true }),
+        })
       },
     })
 
-  function markMessageStopped(messageId: string) {
+  function patchMetadata(messageId: string, patch: MessageMetadata) {
     setMessages((current) =>
       current.map((message) =>
         message.id === messageId
-          ? { ...message, metadata: { ...message.metadata, stopped: true } }
+          ? { ...message, metadata: { ...message.metadata, ...patch } }
           : message,
       ),
     )
+  }
+
+  function send(text: string) {
+    void sendMessage({
+      text,
+      metadata: { createdAt: new Date().toISOString() },
+    })
   }
 
   const [userMessage, setUserMessage] = useState('')
@@ -66,14 +79,17 @@ export default function Conversation({
       replace: true,
     })
 
-    void sendMessage({ text: message })
+    void sendMessage({
+      text: message,
+      metadata: { createdAt: new Date().toISOString() },
+    })
   }, [conversationId, initialUserMessage, navigate, sendMessage])
 
   function onSubmit() {
     if (!canSend) {
       return
     }
-    void sendMessage({ text: userMessage.trim() })
+    send(userMessage.trim())
     setUserMessage('')
   }
 

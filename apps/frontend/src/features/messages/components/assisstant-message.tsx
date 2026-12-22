@@ -142,9 +142,10 @@ export default function AssistantMessage({
             <MessageFooter className="w-full justify-between gap-3 px-0">
               <time
                 className="leading-none"
-                dateTime={message.createdAt?.toISOString()}
+                dateTime={message.metadata?.createdAt}
               >
-                {message.createdAt && formatMessageTime(message.createdAt)}
+                {message.metadata?.createdAt &&
+                  formatMessageTime(message.metadata.createdAt)}
               </time>
               <section className="flex items-center">
                 <CopyMessageAction message={getMessageText(message)} />

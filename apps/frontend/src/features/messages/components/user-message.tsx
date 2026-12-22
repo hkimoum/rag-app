@@ -39,9 +39,10 @@ export default function UserMessage({ message }: { message: MessageType }) {
               </section>
               <time
                 className="leading-none"
-                dateTime={message.createdAt?.toISOString()}
+                dateTime={message.metadata?.createdAt}
               >
-                {message.createdAt && formatMessageTime(message.createdAt)}
+                {message.metadata?.createdAt &&
+                  formatMessageTime(message.metadata.createdAt)}
               </time>
             </MessageFooter>
           </div>

@@ -5,9 +5,12 @@ export interface Todo {
   status: 'pending' | 'in_progress' | 'completed'
 }
 
+export type IsoDateTime = string
+
 export interface MessageMetadata {
   model?: string
   stopped?: boolean
+  createdAt?: IsoDateTime
   usage?: {
     input_tokens?: number
     output_tokens?: number
@@ -20,9 +23,7 @@ export type MessageDataParts = {
   'non-standard': unknown
 }
 
-export type Message = UIMessage<MessageMetadata, MessageDataParts> & {
-  createdAt?: Date
-}
+export type Message = UIMessage<MessageMetadata, MessageDataParts>
 export type MessagePart = Message['parts'][number]
 
 export type MessageResponse = {
