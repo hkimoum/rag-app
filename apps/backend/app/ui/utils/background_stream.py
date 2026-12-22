@@ -33,7 +33,7 @@ async def stream_from_background_task[Chunk](
             async for chunk in source:
                 await queue.put(chunk)
             await queue.put(STREAM_ENDED)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - any failure is re-raised to the consumer
             await queue.put(StreamFailure(error))
 
     source_task = asyncio.create_task(fill_queue())

@@ -1,7 +1,7 @@
 from sqlmodel import Session
 
-from app.message.schema.message_metadata import MessageMetadata, TokenUsage
 from app.message.repo.message_repo import MessageRepository
+from app.message.schema.message_metadata import MessageMetadata, TokenUsage
 from app.message.service.message_service import MessageService
 from core.database import engine
 

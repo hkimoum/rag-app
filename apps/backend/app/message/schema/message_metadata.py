@@ -20,7 +20,7 @@ class MessageMetadata(SQLModel):
     @classmethod
     def from_usage(
         cls, model: str | None, usage_counters: dict[str, int]
-    ) -> "MessageMetadata":
+    ) -> MessageMetadata:
         """Build metadata from streamed counters, leaving usage empty when none arrived."""
         if not usage_counters:
             return cls(model=model, usage=None)

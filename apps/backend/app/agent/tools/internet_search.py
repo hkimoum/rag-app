@@ -7,8 +7,6 @@ from tavily import TavilyClient
 
 from core.config import settings
 
-# from app.utils.mistral_reference import mistral_reference
-
 reference_ids = itertools.count()
 
 
@@ -29,8 +27,13 @@ def internet_search(
         include_raw_content=include_raw_content,
         topic=topic,
     )
-    return response
-    # return {
-    #     str(next(reference_ids)): mistral_reference(tavily_result)
-    #     for tavily_result in response["results"]
-    # }
+    return {
+        str(next(reference_ids)): {
+            "url": tavily_result["url"],
+            "title": tavily_result.get("title"),
+            "content": tavily_result["content"],
+            "raw_content": tavily_result.get("raw_content"),
+            "published_date": tavily_result.get("published_date"),
+        }
+        for tavily_result in response["results"]
+    }

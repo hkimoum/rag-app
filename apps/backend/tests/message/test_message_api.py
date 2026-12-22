@@ -1,8 +1,8 @@
 from sqlmodel import Session
 
 from app.message.repo.message_repo import MessageRepository
-from app.message.schema.message_metadata import MessageMetadata, TokenUsage
 from app.message.schema.message_create import MessageCreate
+from app.message.schema.message_metadata import MessageMetadata, TokenUsage
 from core.database import engine
 
 URL = "/api/v1/conversations/{}/messages/"

@@ -35,12 +35,16 @@ def violated_rules(node: ast.AST) -> list[str]:
             rules.append(f"single-letter name {node.id}")
         if node.id in BANNED_VAGUE_NAMES:
             rules.append(f"vague name {node.id}")
-    if isinstance(node, ast.arg):
-        if len(node.arg) == 1 and node.arg not in ALLOWED_SHORT_NAMES:
-            rules.append(f"single-letter parameter {node.arg}")
-    if isinstance(node, ast.IfExp):
-        if isinstance(node.body, ast.IfExp) or isinstance(node.orelse, ast.IfExp):
-            rules.append("nested ternary")
+    if (
+        isinstance(node, ast.arg)
+        and len(node.arg) == 1
+        and node.arg not in ALLOWED_SHORT_NAMES
+    ):
+        rules.append(f"single-letter parameter {node.arg}")
+    if isinstance(node, ast.IfExp) and (
+        isinstance(node.body, ast.IfExp) or isinstance(node.orelse, ast.IfExp)
+    ):
+        rules.append("nested ternary")
     if isinstance(node, ast.NamedExpr):
         rules.append("walrus operator")
     if isinstance(node, ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp):

@@ -7,6 +7,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from app.agent.core.checkpoint import CheckpointerDep
 from app.agent.middlewares.current_date import CurrentDateMiddleware
+from app.agent.providers.mistral.middleware import MistralReferenceMiddleware
 from app.agent.tools.internet_search import internet_search
 from core.config import settings
 
@@ -27,7 +28,7 @@ def get_agent(checkpointer: CheckpointerDep):
         model=model,
         tools=[internet_search],
         system_prompt=research_instructions,
-        middleware=[CurrentDateMiddleware()],
+        middleware=[CurrentDateMiddleware(), MistralReferenceMiddleware()],
         checkpointer=checkpointer,
     )
 
