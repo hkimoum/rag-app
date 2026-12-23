@@ -13,4 +13,6 @@ def register(app: FastAPI) -> None:
         request: Request,
         exception: RequestValidationError,
     ) -> JSONResponse:
-        return error_response(422, "Validation failed", jsonable_encoder(exception.errors()))
+        return error_response(
+            422, "Validation failed", jsonable_encoder(exception.errors())
+        )

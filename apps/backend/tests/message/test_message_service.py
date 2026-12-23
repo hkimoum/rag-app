@@ -6,15 +6,15 @@ from app.message.service.message_service import MessageService
 from core.database import engine
 
 
-def test_service_creates_user_and_assistant_messages_and_reads_them(insert_conversation):
+def test_service_creates_user_and_assistant_messages_and_reads_them(
+    insert_conversation,
+):
     conversation = insert_conversation(title="Message service")
 
     with Session(engine) as session:
         service = MessageService(MessageRepository(session))
         user_message = service.create_user_message(conversation.id, "Question")
-        assistant_message = service.create_assistant_message(
-            conversation.id, "Answer"
-        )
+        assistant_message = service.create_assistant_message(conversation.id, "Answer")
         messages = service.get_messages(conversation.id)
 
     assert user_message.role == "user"

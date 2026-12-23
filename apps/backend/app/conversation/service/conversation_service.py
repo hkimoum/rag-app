@@ -16,11 +16,18 @@ class ConversationService(ConversationServiceBase):
     def __init__(self, repository: ConversationRepository):
         self.repository = repository
 
-    def get_conversations(self, page: int, size: int) -> PaginatedResponse[ConversationRead]:
+    def get_conversations(
+        self, page: int, size: int
+    ) -> PaginatedResponse[ConversationRead]:
         total = self.repository.count_conversations()
-        conversations = self.repository.get_conversations(offset=(page - 1) * size, limit=size)
+        conversations = self.repository.get_conversations(
+            offset=(page - 1) * size, limit=size
+        )
         return PaginatedResponse[ConversationRead](
-            items=[ConversationRead.model_validate(conversation) for conversation in conversations],
+            items=[
+                ConversationRead.model_validate(conversation)
+                for conversation in conversations
+            ],
             total=total,
             page=page,
             size=size,
@@ -29,7 +36,9 @@ class ConversationService(ConversationServiceBase):
     def get_conversation(self, conversation_id: uuid.UUID) -> ConversationRead:
         return ConversationRead.model_validate(self._get_existing(conversation_id))
 
-    def create_conversation(self, conversation_in: ConversationCreate) -> ConversationRead:
+    def create_conversation(
+        self, conversation_in: ConversationCreate
+    ) -> ConversationRead:
         conversation = self.repository.create_conversation(conversation_in)
         return ConversationRead.model_validate(conversation)
 

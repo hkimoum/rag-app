@@ -10,7 +10,9 @@ from alembic.config import Config
 from testcontainers.community.postgres import PostgresContainer
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-postgres = PostgresContainer("postgres:17", password="test-only", dbname="rag_app_test", driver=None)
+postgres = PostgresContainer(
+    "postgres:17", password="test-only", dbname="rag_app_test", driver=None
+)
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -33,7 +35,10 @@ def empty_tables() -> None:
     target = (engine.url.host, engine.url.port, engine.url.database)
     expected = (test_database.host, test_database.port, test_database.database)
     if target != expected:
-        pytest.exit(f"Refusing to TRUNCATE {target}: not the test container {expected}", returncode=1)
+        pytest.exit(
+            f"Refusing to TRUNCATE {target}: not the test container {expected}",
+            returncode=1,
+        )
 
     with engine.begin() as connection:
         connection.execute(text("TRUNCATE message, conversation"))
@@ -78,7 +83,10 @@ def insert_conversation() -> Callable:
     ) -> Conversation:
         timestamp = created_at or get_datetime_utc()
         conversation = Conversation(
-            title=title, description=description, created_at=timestamp, updated_at=timestamp
+            title=title,
+            description=description,
+            created_at=timestamp,
+            updated_at=timestamp,
         )
         with Session(engine) as session:
             session.add(conversation)

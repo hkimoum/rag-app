@@ -8,18 +8,14 @@ from core.database import engine
 URL = "/api/v1/conversations/{}/messages/"
 
 
-def test_get_messages_returns_messages_for_conversation(
-    client, insert_conversation
-):
+def test_get_messages_returns_messages_for_conversation(client, insert_conversation):
     conversation = insert_conversation(title="Message API")
     other_conversation = insert_conversation(title="Other conversation")
 
     with Session(engine) as session:
         repository = MessageRepository(session)
         repository.create_message(
-            MessageCreate(
-                conversation_id=conversation.id, role="user", content="Hello"
-            )
+            MessageCreate(conversation_id=conversation.id, role="user", content="Hello")
         )
         repository.create_message(
             MessageCreate(
@@ -34,7 +30,8 @@ def test_get_messages_returns_messages_for_conversation(
                 role="assistant",
                 content="Hi",
                 metadata_=MessageMetadata(
-                    model="m", usage=TokenUsage(input_tokens=1, output_tokens=2, total_tokens=3)
+                    model="m",
+                    usage=TokenUsage(input_tokens=1, output_tokens=2, total_tokens=3),
                 ),
             )
         )

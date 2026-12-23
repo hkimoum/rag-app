@@ -9,7 +9,9 @@ from common.schema.paginated_response import PaginatedResponse
 
 class ConversationServiceBase(ABC):
     @abstractmethod
-    def get_conversations(self, page: int, size: int) -> PaginatedResponse[ConversationRead]:
+    def get_conversations(
+        self, page: int, size: int
+    ) -> PaginatedResponse[ConversationRead]:
         pass
 
     @abstractmethod
@@ -17,7 +19,9 @@ class ConversationServiceBase(ABC):
         pass
 
     @abstractmethod
-    def create_conversation(self, conversation_in: ConversationCreate) -> ConversationRead:
+    def create_conversation(
+        self, conversation_in: ConversationCreate
+    ) -> ConversationRead:
         pass
 
     @abstractmethod

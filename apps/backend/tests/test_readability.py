@@ -7,8 +7,20 @@ APP_DIRECTORY = Path(__file__).resolve().parents[1] / "app"
 ALLOWLIST_FILE = Path(__file__).with_name("readability_allowlist.txt")
 ALLOWED_SHORT_NAMES = {"i", "j", "x", "y", "_"}
 BANNED_VAGUE_NAMES = {
-    "data", "item", "items", "result", "info", "obj", "val", "tmp",
-    "res", "ctx", "cfg", "msg", "resp", "req",
+    "data",
+    "item",
+    "items",
+    "result",
+    "info",
+    "obj",
+    "val",
+    "tmp",
+    "res",
+    "ctx",
+    "cfg",
+    "msg",
+    "resp",
+    "req",
 }
 MAX_FUNCTION_LINES = 60
 MAX_PARAMETERS = 5

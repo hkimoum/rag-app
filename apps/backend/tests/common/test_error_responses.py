@@ -12,7 +12,9 @@ def test_unknown_route_returns_enveloped_404(client):
 
 
 def test_wrong_method_returns_enveloped_405_with_allow_header(client):
-    response = client.patch("/api/v1/conversations/22222222-2222-2222-2222-222222222222")
+    response = client.patch(
+        "/api/v1/conversations/22222222-2222-2222-2222-222222222222"
+    )
 
     assert response.status_code == 405
     assert response.json() == {"message": "Method Not Allowed", "data": None}

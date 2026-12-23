@@ -12,9 +12,7 @@ def test_create_and_get_messages_are_scoped_to_conversation(insert_conversation)
     with Session(engine) as session:
         repository = MessageRepository(session)
         created = repository.create_message(
-            MessageCreate(
-                conversation_id=conversation.id, role="user", content="Hello"
-            )
+            MessageCreate(conversation_id=conversation.id, role="user", content="Hello")
         )
         repository.create_message(
             MessageCreate(
