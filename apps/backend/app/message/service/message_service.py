@@ -2,9 +2,9 @@ import uuid
 from typing import Any
 
 from app.message.repo.message_repo import MessageRepository
+from app.message.schema.assistant_message_create import AssistantMessageCreate
 from app.message.schema.feedback import Feedback
 from app.message.schema.message_create import MessageCreate
-from app.message.schema.message_metadata import MessageMetadata
 from app.message.schema.message_read import MessageRead
 from app.message.service.message_service_base import MessageServiceBase
 from common.exception.not_found import NotFoundException
@@ -37,18 +37,20 @@ class MessageService(MessageServiceBase):
     def create_assistant_message(
         self,
         conversation_id: uuid.UUID,
-        content: str,
-        metadata: MessageMetadata | None = None,
-        parts: list[dict[str, Any]] | None = None,
+        message_in: AssistantMessageCreate,
+        message_id: uuid.UUID | None = None,
     ) -> MessageRead:
         message = self.repository.create_message(
             MessageCreate(
                 conversation_id=conversation_id,
                 role="assistant",
-                content=content,
-                parts=self._parts_or_single_text_part(parts, content),
-                metadata_=metadata,
-            )
+                content=message_in.content,
+                parts=self._parts_or_single_text_part(
+                    message_in.parts, message_in.content
+                ),
+                metadata_=message_in.metadata_,
+            ),
+            message_id=message_id,
         )
         return MessageRead.model_validate(message)
 

@@ -29,11 +29,14 @@ class MessageRepository:
         )
         return self.session.exec(statement).first()
 
-    def create_message(self, message_in: MessageCreate) -> Message:
+    def create_message(
+        self, message_in: MessageCreate, message_id: UUID | None = None
+    ) -> Message:
         now = get_datetime_utc()
-        db_message = Message.model_validate(
-            message_in, update={"created_at": now, "updated_at": now}
-        )
+        update: dict[str, object] = {"created_at": now, "updated_at": now}
+        if message_id is not None:
+            update["id"] = message_id
+        db_message = Message.model_validate(message_in, update=update)
         self.session.add(db_message)
         self.session.commit()
         self.session.refresh(db_message)

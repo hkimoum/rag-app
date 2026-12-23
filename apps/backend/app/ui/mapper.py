@@ -36,7 +36,8 @@ FINISH_REASONS = {
 class UIMessageStreamMapper:
     """Stateful translator: `map(event)` returns the chunks for one LangChain event."""
 
-    def __init__(self) -> None:
+    def __init__(self, message_id: str) -> None:
+        self.message_id = message_id
         self.started = False
         self.step_open = False
         self.model_name: str | None = None
@@ -102,7 +103,7 @@ class UIMessageStreamMapper:
         chunks: list[Chunk] = []
         if not self.started:
             self.started = True
-            chunks.append({"type": "start", "messageId": payload.get("id")})
+            chunks.append({"type": "start", "messageId": self.message_id})
         if self.step_open:
             chunks += self._close_step()
         self.step_open = True

@@ -2,8 +2,8 @@ import uuid
 from abc import ABC, abstractmethod
 from typing import Any
 
+from app.message.schema.assistant_message_create import AssistantMessageCreate
 from app.message.schema.feedback import Feedback
-from app.message.schema.message_metadata import MessageMetadata
 from app.message.schema.message_read import MessageRead
 
 
@@ -25,9 +25,8 @@ class MessageServiceBase(ABC):
     def create_assistant_message(
         self,
         conversation_id: uuid.UUID,
-        content: str,
-        metadata: MessageMetadata | None = None,
-        parts: list[dict[str, Any]] | None = None,
+        message_in: AssistantMessageCreate,
+        message_id: uuid.UUID | None = None,
     ) -> MessageRead:
         pass
 

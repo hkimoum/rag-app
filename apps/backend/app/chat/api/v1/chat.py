@@ -9,6 +9,7 @@ from langchain_core.runnables import RunnableConfig
 
 from app.agent.factory.agent import AgentDep
 from app.chat.schema.chat_request import ChatRequest
+from app.message.schema.assistant_message_create import AssistantMessageCreate
 from app.message.schema.message_metadata import MessageMetadata
 from app.message.service.message_service_dep import MessageServiceDep
 from app.ui.mapper import UIMessageStreamMapper
@@ -38,7 +39,8 @@ async def chat(
     )
     agent_events = await agent.astream_events(agent_input, version="v3", config=config)
 
-    mapper = UIMessageStreamMapper()
+    assistant_message_id = uuid.uuid4()
+    mapper = UIMessageStreamMapper(str(assistant_message_id))
     assistant_message_builder = UIMessageBuilder()
 
     try:
@@ -54,7 +56,12 @@ async def chat(
         if assistant_message_builder.parts:
             message_service.create_assistant_message(
                 conversation_id,
-                assistant_message_builder.text,
-                metadata=MessageMetadata.from_usage(mapper.model_name, mapper.usage),
-                parts=assistant_message_builder.parts,
+                AssistantMessageCreate(
+                    content=assistant_message_builder.text,
+                    metadata_=MessageMetadata.from_usage(
+                        mapper.model_name, mapper.usage
+                    ),
+                    parts=assistant_message_builder.parts,
+                ),
+                message_id=assistant_message_id,
             )
