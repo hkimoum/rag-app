@@ -1,0 +1,22 @@
+# Fixes formatting and lint on staged files before each commit, so CI (check-only) stays green.
+# Installed by `npm install` in apps/frontend (its `prepare` script runs `lefthook install`).
+pre-commit:
+  jobs:
+    - name: backend lint and format
+      root: apps/backend/
+      glob: "apps/backend/**/*.py"
+      run: uv run ruff check --fix {staged_files} && uv run ruff format {staged_files}
+      stage_fixed: true
+
+    # Same order as `npm run format`: prettier formats, then eslint fixes what it can.
+    - name: frontend format
+      root: apps/frontend/
+      glob: "apps/frontend/**/*.{ts,tsx,js,jsx,json,css,md,html}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: frontend lint
+      root: apps/frontend/
+      glob: "apps/frontend/**/*.{ts,tsx,js,jsx}"
+      run: npx eslint --fix {staged_files}
+      stage_fixed: true
