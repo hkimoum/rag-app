@@ -16,6 +16,7 @@ export function toUIMessage(message: MessageResponse): Message {
       model: message.metadata?.model ?? undefined,
       usage: message.metadata?.usage ?? undefined,
       createdAt: message.created_at,
+      feedback: message.feedback,
     },
   }
 }

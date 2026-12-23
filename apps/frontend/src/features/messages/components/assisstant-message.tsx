@@ -144,7 +144,11 @@ export default function AssistantMessage({
               </time>
               <section className="flex items-center">
                 <CopyMessageAction message={getMessageText(message)} />
-                <FeedbackMessageAction />
+                <FeedbackMessageAction
+                  messageId={message.id}
+                  initialFeedback={message.metadata?.feedback ?? 'neutral'}
+                  disabled={isStreaming}
+                />
                 <MessageAction
                   onClick={regenerate}
                   label="Retry"

@@ -7,6 +7,8 @@ export interface Todo {
 
 export type IsoDateTime = string
 
+export type Feedback = 'neutral' | 'positive' | 'negative'
+
 export interface TokenUsage {
   input_tokens: number
   output_tokens: number
@@ -18,6 +20,7 @@ export interface MessageMetadata {
   stopped?: boolean
   createdAt?: IsoDateTime
   usage?: Partial<TokenUsage>
+  feedback?: Feedback
 }
 
 export interface MessageMetadataResponse {
@@ -40,4 +43,5 @@ export type MessageResponse = {
   parts: Message['parts']
   created_at: string
   metadata: MessageMetadataResponse | null
+  feedback: Feedback
 }
