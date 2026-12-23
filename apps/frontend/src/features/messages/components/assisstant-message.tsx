@@ -20,6 +20,7 @@ import PlanRow from '#/features/messages/components/rows/plan-row'
 import ToolRow from '#/features/messages/components/rows/tool-row'
 
 import TokenUsage from '#/components/ai/token-usage'
+import { motion } from 'motion/react'
 
 function TracePart({
   part,
@@ -76,6 +77,8 @@ interface AssistantMessageItemProps {
   regenerate: () => void
 }
 
+const MotionMessageScrollerItem = motion.create(MessageScrollerItem)
+
 export default function AssistantMessage({
   message,
   isStreaming,
@@ -91,7 +94,7 @@ export default function AssistantMessage({
   if (blocks.length === 0 && sources.length === 0) return null
 
   return (
-    <MessageScrollerItem messageId={message.id}>
+    <MotionMessageScrollerItem messageId={message.id}>
       <Message>
         <MessageContent className="gap-3">
           {/* wrapper shrink-wraps the bubble so the footer spans exactly the bubble width */}
@@ -161,6 +164,6 @@ export default function AssistantMessage({
           </div>
         </MessageContent>
       </Message>
-    </MessageScrollerItem>
+    </MotionMessageScrollerItem>
   )
 }

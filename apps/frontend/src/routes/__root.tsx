@@ -30,7 +30,7 @@ function RootComponent() {
         <TooltipProvider>
           <SidebarProvider defaultOpen={getSidebarState()}>
             <AppSidebar />
-            <SidebarInset>
+            <SidebarInset className="h-dvh">
               <Outlet />
               <Toaster />
             </SidebarInset>

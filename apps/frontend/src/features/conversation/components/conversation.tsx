@@ -91,7 +91,7 @@ export default function Conversation({
   }
 
   return (
-    <MessageScrollerProvider>
+    <MessageScrollerProvider key={conversationId} autoScroll>
       <div className="relative flex h-full w-full flex-col gap-4 [[data-slot=preview]:has(&)]:bg-background [[data-slot=preview]:has(&)>div]:p-0!">
         <div className="flex h-full w-full flex-col gap-4">
           <ConversationHeader

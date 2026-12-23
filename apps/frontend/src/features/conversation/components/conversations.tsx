@@ -27,7 +27,7 @@ export default function Conversations() {
   return (
     <span className="group-data-[collapsible=icon]:hidden">
       {data.items.map((conversation) => (
-        <SidebarMenuItem>
+        <SidebarMenuItem key={conversation.id}>
           <SidebarMenuButton
             render={
               <Link

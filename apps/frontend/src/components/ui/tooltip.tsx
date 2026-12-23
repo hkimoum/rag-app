@@ -3,6 +3,9 @@
 import { Tooltip as TooltipPrimitive } from '@animate-ui/react/primitives/base-ui/tooltip'
 import { cn } from 'cn'
 
+// Not a spring: interrupted springs keep their momentum, so quick close/open cycles overshoot and blow up the tooltip.
+const TOOLTIP_TRANSITION = { duration: 0.15, ease: 'easeOut' } as const
+
 function TooltipProvider({
   delay = 0,
   ...props
@@ -48,6 +51,7 @@ function TooltipContent({
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
+          transition={TOOLTIP_TRANSITION}
           className={cn(
             'z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
             className,

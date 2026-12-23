@@ -28,6 +28,8 @@
     "@tanstack/react-query": "^5.108.8",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-router-devtools": "1.167.5",
+    "@ui-sdk/core": "^0.1.0-beta.26",
+    "@ui-sdk/react": "^0.1.0-beta.26",
     "ai": "^7.1.14",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
