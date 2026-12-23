@@ -45,6 +45,7 @@ def test_get_messages_returns_messages_for_conversation(client, insert_conversat
     assert body["data"][0]["role"] == "user"
     assert body["data"][0]["content"] == "Hello"
     assert body["data"][0]["metadata"] is None
+    assert body["data"][0]["feedback"] == "neutral"
     assert body["data"][1]["metadata"] == {
         "model": "m",
         "usage": {"input_tokens": 1, "output_tokens": 2, "total_tokens": 3},

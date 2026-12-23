@@ -34,6 +34,7 @@ def test_create_requires_conversation_id():
         "content": "Hello",
         "parts": [],
         "metadata_": None,
+        "feedback": "neutral",
     }
 
 
@@ -51,6 +52,7 @@ def test_read_contains_requested_fields():
         "content",
         "parts",
         "metadata_",
+        "feedback",
         "created_at",
     }
 

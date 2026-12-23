@@ -1,3 +1,4 @@
+from sqlalchemy import text
 from sqlmodel import Session
 
 from app.message.repo.message_repo import MessageRepository
@@ -31,3 +32,17 @@ def test_create_and_get_messages_are_scoped_to_conversation(insert_conversation)
     assert messages[0].content == "Hello"
     assert messages[0].created_at is not None
     assert messages[0].updated_at is not None
+
+
+def test_feedback_is_stored_as_lowercase_value(insert_conversation):
+    conversation = insert_conversation(title="Feedback storage")
+    with Session(engine) as session:
+        message = MessageRepository(session).create_message(
+            MessageCreate(
+                conversation_id=conversation.id, role="assistant", content="Hi"
+            )
+        )
+        raw = session.execute(
+            text("SELECT feedback FROM message WHERE id = :id"), {"id": message.id}
+        ).scalar_one()
+    assert raw == "neutral"
