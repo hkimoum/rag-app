@@ -2,10 +2,12 @@ import uuid
 from typing import Any
 
 from app.message.repo.message_repo import MessageRepository
+from app.message.schema.feedback import Feedback
 from app.message.schema.message_create import MessageCreate
 from app.message.schema.message_metadata import MessageMetadata
 from app.message.schema.message_read import MessageRead
 from app.message.service.message_service_base import MessageServiceBase
+from common.exception.not_found import NotFoundException
 
 
 class MessageService(MessageServiceBase):
@@ -49,6 +51,15 @@ class MessageService(MessageServiceBase):
             )
         )
         return MessageRead.model_validate(message)
+
+    def update_feedback(
+        self, conversation_id: uuid.UUID, message_id: uuid.UUID, feedback: Feedback
+    ) -> MessageRead:
+        message = self.repository.get_message(conversation_id, message_id)
+        if message is None:
+            raise NotFoundException(f"Message {message_id} not found")
+        updated = self.repository.update_feedback(message, feedback)
+        return MessageRead.model_validate(updated)
 
     @staticmethod
     def _parts_or_single_text_part(
