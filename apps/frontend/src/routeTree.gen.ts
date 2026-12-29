@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConversationIdRouteImport } from './routes/$conversationId'
+import { Route as DocumentsRouteImport } from './routes/documents'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const ConversationIdRoute = ConversationIdRouteImport.update({
   path: '/$conversationId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$conversationId': typeof ConversationIdRoute
+  '/documents': typeof DocumentsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$conversationId': typeof ConversationIdRoute
+  '/documents': typeof DocumentsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$conversationId': typeof ConversationIdRoute
+  '/documents': typeof DocumentsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$conversationId'
+  fullPaths: '/' | '/$conversationId' | '/documents'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$conversationId'
-  id: '__root__' | '/' | '/$conversationId'
+  to: '/' | '/$conversationId' | '/documents'
+  id: '__root__' | '/' | '/$conversationId' | '/documents'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConversationIdRoute: typeof ConversationIdRoute
+  DocumentsRoute: typeof DocumentsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConversationIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConversationIdRoute: ConversationIdRoute,
+  DocumentsRoute: DocumentsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
