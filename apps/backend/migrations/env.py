@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
 
+from app.attachment.model.attachment import Attachment  # noqa: F401  registers the table for autogenerate
 from app.conversation.model.conversation import Conversation  # noqa: F401  registers the table for autogenerate
 from app.message.model.message import Message  # noqa: F401  registers the table for autogenerate
 from core.config import settings

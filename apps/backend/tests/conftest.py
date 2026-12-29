@@ -18,6 +18,10 @@ postgres = PostgresContainer(
 def pytest_configure(config: pytest.Config) -> None:
     postgres.start()
     os.environ["DATABASE_URL"] = postgres.get_connection_url()
+    os.environ["S3_ACCESS_KEY_ID"] = "test-access-key"
+    os.environ["S3_SECRET_ACCESS_KEY"] = "test-secret-key"
+    os.environ["S3_BUCKET_NAME"] = "test-bucket"
+    os.environ["S3_REGION"] = "us-east-1"
     command.upgrade(Config(str(BACKEND_DIR / "alembic.ini")), "head")
 
 
@@ -41,7 +45,7 @@ def empty_tables() -> None:
         )
 
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE message, conversation"))
+        connection.execute(text("TRUNCATE attachment, message, conversation"))
 
 
 @pytest.fixture
