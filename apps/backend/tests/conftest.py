@@ -18,6 +18,8 @@ postgres = PostgresContainer(
 def pytest_configure(config: pytest.Config) -> None:
     postgres.start()
     os.environ["DATABASE_URL"] = postgres.get_connection_url()
+    os.environ["ALLOWED_ORIGINS"] = '["http://localhost:3000"]'
+    os.environ["S3_ENDPOINT_URL"] = "http://localhost:9000"
     os.environ["S3_ACCESS_KEY_ID"] = "test-access-key"
     os.environ["S3_SECRET_ACCESS_KEY"] = "test-secret-key"
     os.environ["S3_BUCKET_NAME"] = "test-bucket"
