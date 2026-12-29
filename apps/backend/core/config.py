@@ -16,6 +16,14 @@ class Settings(BaseSettings):
     MISTRAL_API_KEY: SecretStr
     TAVILY_API_KEY: SecretStr
 
+    ALLOWED_ORIGINS: list[str]
+
+    S3_ENDPOINT_URL: str
+    S3_ACCESS_KEY_ID: str
+    S3_SECRET_ACCESS_KEY: SecretStr
+    S3_BUCKET_NAME: str
+    S3_REGION: str
+
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def _use_psycopg_driver(cls, value: str | PostgresDsn) -> str:

@@ -3,14 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.router import register_routers
 from common.exception import register_exception_handlers
+from core.config import settings
 
 app = FastAPI()
 
-origins = ["http://localhost:3333"]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
