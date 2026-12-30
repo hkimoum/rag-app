@@ -1,4 +1,4 @@
-import { Markdown } from '@/components/markdown'
+import { DEFAULT_COMPONENTS, Markdown } from '@/components/markdown'
 import { Message, MessageContent, MessageFooter } from '@/components/ui/message'
 import { MessageScrollerItem } from '@/components/ui/message-scroller'
 import { Source, SourceContent, SourceTrigger } from '@/components/ui/source'
@@ -20,6 +20,10 @@ import PlanRow from '#/features/messages/components/rows/plan-row'
 import ToolRow from '#/features/messages/components/rows/tool-row'
 
 import TokenUsage from '#/components/ai/token-usage'
+import { getCitedSources } from '#/features/messages/citations'
+import Citation, {
+  CitedSourcesContext,
+} from '#/features/messages/components/citation'
 import DocumentSource from '#/features/messages/components/document-source'
 import { motion } from 'motion/react'
 
@@ -46,9 +50,16 @@ function TracePart({
   return null
 }
 
+const ANSWER_COMPONENTS = { ...DEFAULT_COMPONENTS, citation: Citation }
+const ANSWER_TAGS = { citation: ['ids'] }
+
 function PartBlock({ part }: { part: MessagePart }) {
   if (part.type === 'text')
-    return part.text ? <Markdown>{part.text}</Markdown> : null
+    return part.text ? (
+      <Markdown components={ANSWER_COMPONENTS} allowedTags={ANSWER_TAGS}>
+        {part.text}
+      </Markdown>
+    ) : null
   if (part.type === 'file' && part.mediaType.startsWith('image/')) {
     return (
       <img
@@ -104,22 +115,24 @@ export default function AssistantMessage({
         <MessageContent className="gap-3">
           {/* wrapper shrink-wraps the bubble so the footer spans exactly the bubble width */}
           <div className="flex w-fit max-w-[80%] flex-col gap-3">
-            {blocks.map((block, index) =>
-              block.kind === 'trace' ? (
-                <Trace key={index}>
-                  {block.parts.map((part, partIndex) => (
-                    <TracePart
-                      key={partIndex}
-                      part={part}
-                      running={isStreaming}
-                      stopped={message.metadata?.stopped === true}
-                    />
-                  ))}
-                </Trace>
-              ) : (
-                <PartBlock key={index} part={block.part} />
-              ),
-            )}
+            <CitedSourcesContext value={getCitedSources(message.parts)}>
+              {blocks.map((block, index) =>
+                block.kind === 'trace' ? (
+                  <Trace key={index}>
+                    {block.parts.map((part, partIndex) => (
+                      <TracePart
+                        key={partIndex}
+                        part={part}
+                        running={isStreaming}
+                        stopped={message.metadata?.stopped === true}
+                      />
+                    ))}
+                  </Trace>
+                ) : (
+                  <PartBlock key={index} part={block.part} />
+                ),
+              )}
+            </CitedSourcesContext>
             {message.metadata?.usage && (
               <div className="mt-2 flex justify-end">
                 <TokenUsage

@@ -1,4 +1,5 @@
 import type { MessagePart } from '#/features/messages/message.type'
+import { getReferenceIds } from '#/features/messages/citations'
 import { isToolUIPart } from 'ai'
 
 const HIDDEN_PART_TYPES = new Set([
@@ -19,6 +20,16 @@ function isTracePart(part: MessagePart) {
   )
 }
 
+/** Puts the citations of a text part in its markdown, where `Citation` renders them. */
+function withCitationTag(part: MessagePart): MessagePart {
+  const referenceIds = getReferenceIds(part)
+  if (part.type !== 'text' || referenceIds.length === 0) return part
+  return {
+    ...part,
+    text: `${part.text}<citation ids="${referenceIds.join(',')}"></citation>`,
+  }
+}
+
 function mergeConsecutiveTextParts(parts: MessagePart[]) {
   const mergedParts: MessagePart[] = []
   for (const part of parts) {
@@ -35,7 +46,9 @@ function mergeConsecutiveTextParts(parts: MessagePart[]) {
 
 export function groupMessageParts(parts: MessagePart[]): MessageBlock[] {
   const blocks: MessageBlock[] = []
-  const visibleParts = parts.filter((part) => !HIDDEN_PART_TYPES.has(part.type))
+  const visibleParts = parts
+    .filter((part) => !HIDDEN_PART_TYPES.has(part.type))
+    .map(withCitationTag)
   for (const part of mergeConsecutiveTextParts(visibleParts)) {
     const lastBlock = blocks.at(-1)
     if (isTracePart(part) && lastBlock?.kind === 'trace')

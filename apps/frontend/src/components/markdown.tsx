@@ -71,7 +71,7 @@ function MarkdownCode({
   )
 }
 
-const DEFAULT_COMPONENTS = { code: MarkdownCode }
+export const DEFAULT_COMPONENTS = { code: MarkdownCode }
 
 function Markdown({
   className,
