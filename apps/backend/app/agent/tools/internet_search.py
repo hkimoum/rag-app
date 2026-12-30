@@ -1,10 +1,9 @@
-"""The `internet_search` tool the research agent calls."""
-
 from typing import Literal
 
 from tavily import TavilyClient
 
-from app.agent.tools.reference_ids import reference_ids
+from app.agent.tools.reference_ids import shared_reference_ids
+from app.agent.tools.search_result import WebResult
 from core.config import settings
 
 
@@ -13,7 +12,7 @@ def internet_search(
     max_results: int = 5,
     topic: Literal["general", "news", "finance"] = "general",
     include_raw_content: bool = False,
-) -> dict[str, dict]:
+) -> dict[str, WebResult]:
     """Run a web search. Results are keyed by the integer id that answers cite as a reference.
 
     Ids never repeat across searches, so parallel searches in one answer stay distinguishable.
@@ -26,7 +25,7 @@ def internet_search(
         topic=topic,
     )
     return {
-        str(next(reference_ids)): {
+        str(next(shared_reference_ids)): {
             "url": tavily_result["url"],
             "title": tavily_result.get("title"),
             "content": tavily_result["content"],

@@ -1,8 +1,7 @@
-"""Connect the passages found by a document search to the files they come from."""
-
 from langchain_core.documents import Document
 from sqlmodel import Session
 
+from app.agent.tools.search_result import DocumentPassage
 from app.attachment.model.attachment import Attachment
 from app.attachment.repo.attachment_repo import AttachmentRepository
 from core.database import engine
@@ -16,7 +15,7 @@ def attachments_by_storage_key(passages: list[Document]) -> dict[str, Attachment
     return {attachment.storage_key: attachment for attachment in attachments}
 
 
-def passage_search_result(passage: Document, attachment: Attachment) -> dict:
+def passage_search_result(passage: Document, attachment: Attachment) -> DocumentPassage:
     # The loader counts pages from 0.
     page_number = passage.metadata["page"] + 1
     return {
