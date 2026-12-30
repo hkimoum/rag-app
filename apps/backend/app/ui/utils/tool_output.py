@@ -43,3 +43,14 @@ def references_from_tool_content(content: Any) -> dict[int, dict[str, str]]:
         and isinstance(reference, dict)
         and isinstance(reference.get("url"), str)
     }
+
+
+def documents_from_tool_content(content: Any) -> dict[str, str]:
+    """Find the uploaded documents in a decoded tool result, as file names by attachment id."""
+    if not isinstance(content, dict):
+        return {}
+    return {
+        reference["attachment_id"]: reference["file_name"]
+        for reference in content.values()
+        if isinstance(reference, dict) and "attachment_id" in reference
+    }

@@ -32,3 +32,30 @@ def test_second_model_call_does_not_restart_message():
     chunks = mapper.map(message_start_event("lc_run--b"))
 
     assert all(chunk["type"] != "start" for chunk in chunks)
+
+
+def test_document_search_adds_one_source_per_document():
+    mapper = UIMessageStreamMapper("id-1")
+    passage = {"attachment_id": "a-1", "file_name": "handbook.pdf", "content": "text"}
+    tool_finished = {
+        "method": "tools",
+        "params": {
+            "namespace": [],
+            "data": {
+                "event": "tool-finished",
+                "tool_call_id": "call-1",
+                "output": {"content": {"0": passage, "1": passage}},
+            },
+        },
+    }
+
+    chunks = mapper.map(tool_finished)
+
+    assert [chunk for chunk in chunks if chunk["type"].startswith("source")] == [
+        {
+            "type": "source-document",
+            "sourceId": "a-1",
+            "mediaType": "application/pdf",
+            "title": "handbook.pdf",
+        }
+    ]

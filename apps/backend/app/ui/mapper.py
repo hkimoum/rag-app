@@ -12,6 +12,7 @@ from typing import Any
 from app.agent.utils.langchain_events import event_payload
 from app.ui.utils.media import media_block_to_file_chunk
 from app.ui.utils.tool_output import (
+    documents_from_tool_content,
     references_from_tool_content,
     tool_message_content,
     tool_message_failed,
@@ -49,6 +50,7 @@ class UIMessageStreamMapper:
         self.tool_output_buffers: dict[str, str] = {}
         self.streamed_media_by_block_index: dict[int, bytearray] = {}
         self.source_urls_seen: set[str] = set()
+        self.document_ids_seen: set[str] = set()
         self.todos: Any = None
 
     def map(self, event: dict[str, Any]) -> list[Chunk]:
@@ -344,7 +346,19 @@ class UIMessageStreamMapper:
         for reference in references_from_tool_content(output).values():
             if reference["url"] not in self.source_urls_seen:
                 chunks.append(self._source(reference["url"], reference["title"]))
+        for attachment_id, file_name in documents_from_tool_content(output).items():
+            if attachment_id not in self.document_ids_seen:
+                chunks.append(self._document_source(attachment_id, file_name))
         return chunks
+
+    def _document_source(self, attachment_id: str, file_name: str) -> Chunk:
+        self.document_ids_seen.add(attachment_id)
+        return {
+            "type": "source-document",
+            "sourceId": attachment_id,
+            "mediaType": "application/pdf",
+            "title": file_name,
+        }
 
     def _source(self, url: str, title: str | None) -> Chunk:
         self.source_urls_seen.add(url)
