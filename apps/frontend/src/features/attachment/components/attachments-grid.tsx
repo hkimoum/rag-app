@@ -5,6 +5,7 @@ import { Skeleton } from '#/components/ui/skeleton'
 import { getAttachmentDownloadUrl } from '#/features/attachment/api/api'
 import { attachmentsQueryOptions } from '#/features/attachment/api/queries'
 import AttachmentCard from '#/features/attachment/components/attachment-card'
+import AttachmentStatus from '#/features/attachment/components/attachment-status'
 import DeleteAttachmentButton from '#/features/attachment/components/delete-attachment-button'
 import EmptyAttachments from '#/features/attachment/components/empty-attachments'
 import UploadCards, {
@@ -76,13 +77,14 @@ export default function AttachmentsGrid({
                   >
                     <DownloadIcon aria-hidden="true" />
                   </a>
-                  <DeleteAttachmentButton attachment={attachment} />
+                  {/* The server refuses to delete a document it is embedding. */}
+                  {attachment.status !== 'embedding' && (
+                    <DeleteAttachmentButton attachment={attachment} />
+                  )}
                 </>
               }
             >
-              <time dateTime={attachment.createdAt}>
-                {new Date(attachment.createdAt).toLocaleDateString()}
-              </time>
+              <AttachmentStatus attachment={attachment} />
             </AttachmentCard>
           )
         })}

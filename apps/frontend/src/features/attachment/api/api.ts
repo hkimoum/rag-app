@@ -51,6 +51,13 @@ export async function uploadAttachment(file: File): Promise<Attachment> {
   }
 }
 
+export async function retryAttachment(attachmentId: string): Promise<void> {
+  const response = await fetch(`${ATTACHMENT_API}${attachmentId}/retry`, {
+    method: 'POST',
+  })
+  if (!response.ok) throw new Error('Failed to retry embedding')
+}
+
 export async function deleteAttachment(attachmentId: string): Promise<void> {
   const response = await fetch(`${ATTACHMENT_API}${attachmentId}`, {
     method: 'DELETE',
