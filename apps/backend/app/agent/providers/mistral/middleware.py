@@ -7,18 +7,21 @@ from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResp
 from langchain_core.messages import AnyMessage, ToolMessage
 
 from app.agent.providers.mistral.reference import mistral_reference
-from app.agent.tools.internet_search import internet_search
+
+SEARCH_TOOLS = {"internet_search", "lookup_database"}
 
 
 def to_mistral_references(message: AnyMessage) -> AnyMessage:
-    """Reshape one `internet_search` result into Mistral references; leave any other message alone."""
-    if not isinstance(message, ToolMessage) or message.name != internet_search.__name__:
+    """Reshape one search tool result into Mistral references; leave any other message alone."""
+    if not isinstance(message, ToolMessage) or message.name not in SEARCH_TOOLS:
         return message
     if not isinstance(message.content, str):
         return message
     try:
         search_results = json.loads(message.content)
     except json.JSONDecodeError:  # e.g. a tool error message, not search results
+        return message
+    if not isinstance(search_results, dict):
         return message
     references = {
         reference_id: mistral_reference(search_result)
