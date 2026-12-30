@@ -32,13 +32,13 @@ export default function AttachmentStatus({
 
   if (attachment.status === 'failed') {
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-wrap items-center gap-x-2">
         <FailureLabel text="Embedding failed" />
         {/* `relative` keeps the button above the clickable layer of the card. */}
         <Button
-          variant="outline"
+          variant="link"
           size="xs"
-          className="relative text-foreground"
+          className="relative px-0 underline"
           aria-label={`Retry embedding ${attachment.title}`}
           onClick={() => mutate(attachment.id)}
         >
@@ -50,7 +50,9 @@ export default function AttachmentStatus({
 
   return (
     <time dateTime={attachment.createdAt}>
-      {new Date(attachment.createdAt).toLocaleDateString()}
+      {new Date(attachment.createdAt).toLocaleDateString(undefined, {
+        dateStyle: 'medium',
+      })}
     </time>
   )
 }

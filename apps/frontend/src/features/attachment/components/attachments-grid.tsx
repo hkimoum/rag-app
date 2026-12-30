@@ -54,7 +54,7 @@ export default function AttachmentsGrid({
       <ul
         aria-label="Documents"
         aria-busy={isPending}
-        className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]"
+        className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]"
       >
         <UploadCards />
         {attachments.map((attachment) => {
@@ -65,6 +65,7 @@ export default function AttachmentsGrid({
               key={attachment.id}
               fileName={attachment.title}
               downloadUrl={downloadUrl}
+              isSearchable={attachment.status === 'embedded'}
               actions={
                 <>
                   <a
@@ -91,7 +92,7 @@ export default function AttachmentsGrid({
         {isPending &&
           Array.from({ length: 4 }, (_, index) => (
             <li key={index} aria-hidden="true">
-              <Skeleton className="h-52 rounded-xl" />
+              <Skeleton className="h-34 rounded-xl" />
             </li>
           ))}
       </ul>
