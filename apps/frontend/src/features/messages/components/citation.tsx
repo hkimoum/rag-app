@@ -7,18 +7,17 @@ import {
   InlineCitationQuote,
   InlineCitationSource,
 } from '#/components/inline-citation'
+import { readCitationIds } from '#/features/messages/citations'
 import type { CitedSource } from '#/features/messages/citations'
 
 export const CitedSourcesContext = createContext<Map<number, CitedSource>>(
   new Map(),
 )
 
-/** Renders the `<citation ids="7,8">` tags that `groupMessageParts` puts in the text. */
 export default function Citation({ ids = '' }: { ids?: string }) {
   const citedSources = useContext(CitedSourcesContext)
-  const sources = ids
-    .split(',')
-    .map((id) => citedSources.get(Number(id)))
+  const sources = readCitationIds(ids)
+    .map((id) => citedSources.get(id))
     .filter((source) => source !== undefined)
     .filter(
       (source, index, all) =>

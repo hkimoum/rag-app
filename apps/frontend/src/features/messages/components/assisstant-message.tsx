@@ -20,7 +20,7 @@ import PlanRow from '#/features/messages/components/rows/plan-row'
 import ToolRow from '#/features/messages/components/rows/tool-row'
 
 import TokenUsage from '#/components/ai/token-usage'
-import { getCitedSources } from '#/features/messages/citations'
+import { CITATION_TAGS, getCitedSources } from '#/features/messages/citations'
 import Citation, {
   CitedSourcesContext,
 } from '#/features/messages/components/citation'
@@ -51,12 +51,11 @@ function TracePart({
 }
 
 const ANSWER_COMPONENTS = { ...DEFAULT_COMPONENTS, citation: Citation }
-const ANSWER_TAGS = { citation: ['ids'] }
 
 function PartBlock({ part }: { part: MessagePart }) {
   if (part.type === 'text')
     return part.text ? (
-      <Markdown components={ANSWER_COMPONENTS} allowedTags={ANSWER_TAGS}>
+      <Markdown components={ANSWER_COMPONENTS} allowedTags={CITATION_TAGS}>
         {part.text}
       </Markdown>
     ) : null
@@ -113,7 +112,6 @@ export default function AssistantMessage({
     <MotionMessageScrollerItem messageId={message.id}>
       <Message>
         <MessageContent className="gap-3">
-          {/* wrapper shrink-wraps the bubble so the footer spans exactly the bubble width */}
           <div className="flex w-fit max-w-[80%] flex-col gap-3">
             <CitedSourcesContext value={getCitedSources(message.parts)}>
               {blocks.map((block, index) =>

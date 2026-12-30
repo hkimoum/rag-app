@@ -1,5 +1,8 @@
 import type { MessagePart } from '#/features/messages/message.type'
-import { getReferenceIds } from '#/features/messages/citations'
+import {
+  getReferenceIds,
+  writeCitationTag,
+} from '#/features/messages/citations'
 import { isToolUIPart } from 'ai'
 
 const HIDDEN_PART_TYPES = new Set([
@@ -20,13 +23,12 @@ function isTracePart(part: MessagePart) {
   )
 }
 
-/** Puts the citations of a text part in its markdown, where `Citation` renders them. */
 function withCitationTag(part: MessagePart): MessagePart {
   const referenceIds = getReferenceIds(part)
   if (part.type !== 'text' || referenceIds.length === 0) return part
   return {
     ...part,
-    text: `${part.text}<citation ids="${referenceIds.join(',')}"></citation>`,
+    text: part.text + writeCitationTag(referenceIds),
   }
 }
 
