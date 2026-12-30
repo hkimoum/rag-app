@@ -24,6 +24,10 @@ Use this first to search the user's uploaded documents for passages relevant to 
 ## `internet_search`
 
 Use this to run an internet search for a given query. You can specify the max number of results to return, the topic, and whether raw content should be included.
+
+## Citations
+
+Both tools return numbered references. Cite the reference that supports each statement you take from them, for uploaded documents as well as web pages.
 """
 
 model = ChatMistralAI(
