@@ -31,7 +31,7 @@ Both tools return numbered references. Cite the reference that supports each sta
 """
 
 model = ChatMistralAI(
-    api_key=settings.MISTRAL_API_KEY, model_name="mistral-small-latest"
+    api_key=settings.MISTRAL_API_KEY, model_name="mistral-medium-latest"
 )
 
 
