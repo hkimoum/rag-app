@@ -5,11 +5,12 @@ import {
   uploadAttachment,
 } from '#/features/attachment/api/api'
 
+const KEEP_UNTIL_PAGE_CLOSES = Infinity
+
 export const uploadAttachmentMutationOptions = mutationOptions({
   mutationKey: ['attachments', 'upload'],
   mutationFn: uploadAttachment,
-  // Failed uploads are listed from the mutation cache, so keep them for the session.
-  gcTime: Infinity,
+  gcTime: KEEP_UNTIL_PAGE_CLOSES,
 })
 
 export const retryAttachmentMutationOptions = mutationOptions({

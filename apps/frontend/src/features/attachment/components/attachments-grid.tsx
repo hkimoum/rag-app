@@ -32,7 +32,6 @@ export default function AttachmentsGrid({
   const uploads = useUnfinishedUploads()
 
   const attachments = data?.pages.flatMap((page) => page.items) ?? []
-  // Uploads show as cards, so the first upload must switch to the grid.
   const isEmpty =
     !isPending && !isError && attachments.length === 0 && uploads.length === 0
 
@@ -59,6 +58,7 @@ export default function AttachmentsGrid({
         <UploadCards />
         {attachments.map((attachment) => {
           const downloadUrl = getAttachmentDownloadUrl(attachment.id)
+          const canDelete = attachment.status !== 'embedding'
 
           return (
             <AttachmentCard
@@ -78,8 +78,7 @@ export default function AttachmentsGrid({
                   >
                     <DownloadIcon aria-hidden="true" />
                   </a>
-                  {/* The server refuses to delete a document it is embedding. */}
-                  {attachment.status !== 'embedding' && (
+                  {canDelete && (
                     <DeleteAttachmentButton attachment={attachment} />
                   )}
                 </>
