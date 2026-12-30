@@ -1,5 +1,13 @@
 {
   "skills": {
+    "langfuse": {
+      "commit": "e2b82c9d6b83520c1cba5476c98b3f9973f0d42d",
+      "computedHash": "013a646762880c93c3335fd25b82536662a39685fe95d756a2c4a875c487b9c2",
+      "installMode": "copy",
+      "skillPath": "skills/langfuse/SKILL.md",
+      "source": "langfuse/skills",
+      "sourceType": "github"
+    },
     "ui-sdk": {
       "commit": "cb749d2cd2fa9eb2b3c2937785ff2f262ca774ff",
       "computedHash": "68067a014d29174e27b80de46e3525dae8c5c9930a33d70b1a6aa9b6ddd50abd",
