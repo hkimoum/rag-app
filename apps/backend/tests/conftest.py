@@ -56,10 +56,29 @@ def empty_tables() -> None:
 def client():
     from fastapi.testclient import TestClient
 
+    from app.features.embedding.service.embedding_service_base import (
+        EmbeddingServiceBase,
+    )
+    from app.features.embedding.service.embedding_service_dep import (
+        get_embedding_service,
+    )
     from main import app
 
+    class NoopEmbeddingService(EmbeddingServiceBase):
+        def ingest(self, key: str) -> None:
+            pass
+
+        def delete(self, key: str) -> None:
+            pass
+
+        def retrieve(self, query: str) -> list:
+            return []
+
+    # Tests must not call Mistral.
+    app.dependency_overrides[get_embedding_service] = NoopEmbeddingService
     with TestClient(app) as test_client:
         yield test_client
+    app.dependency_overrides.pop(get_embedding_service, None)
 
 
 @pytest.fixture

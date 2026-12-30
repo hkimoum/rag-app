@@ -9,11 +9,17 @@ from app.agent.core.checkpoint import CheckpointerDep
 from app.agent.middlewares.current_date import CurrentDateMiddleware
 from app.agent.providers.mistral.middleware import MistralReferenceMiddleware
 from app.agent.tools.internet_search import internet_search
+from app.agent.tools.lookup_database import make_lookup_database
+from app.features.embedding.service.embedding_service_dep import EmbeddingServiceDep
 from core.config import settings
 
 research_instructions = """You are an expert researcher. Your job is to conduct thorough research and then write a polished report.
 
-You have access to an internet search tool as your primary means of gathering information.
+You have access to a database of the user's uploaded documents and an internet search tool.
+
+## `lookup_database`
+
+Use this first to search the user's uploaded documents for passages relevant to a query.
 
 ## `internet_search`
 
@@ -25,10 +31,10 @@ model = ChatMistralAI(
 )
 
 
-def get_agent(checkpointer: CheckpointerDep):
+def get_agent(checkpointer: CheckpointerDep, embedding_service: EmbeddingServiceDep):
     return create_agent(
         model=model,
-        tools=[internet_search],
+        tools=[make_lookup_database(embedding_service), internet_search],
         system_prompt=research_instructions,
         middleware=[CurrentDateMiddleware(), MistralReferenceMiddleware()],
         checkpointer=checkpointer,
@@ -36,7 +42,3 @@ def get_agent(checkpointer: CheckpointerDep):
 
 
 AgentDep = Annotated[CompiledStateGraph, Depends(get_agent)]
-
-# ConversationRepositoryDep = Annotated[
-#     ConversationRepository, Depends(get_conversation_repository)
-# ]
