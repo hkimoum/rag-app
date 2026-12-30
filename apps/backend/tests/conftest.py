@@ -24,6 +24,9 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ["S3_SECRET_ACCESS_KEY"] = "test-secret-key"
     os.environ["S3_BUCKET_NAME"] = "test-bucket"
     os.environ["S3_REGION"] = "us-east-1"
+    os.environ["LANGFUSE_SECRET_KEY"] = "test-secret-key"
+    os.environ["LANGFUSE_PUBLIC_KEY"] = "test-public-key"
+    os.environ["LANGFUSE_TRACING_ENABLED"] = "false"
     command.upgrade(Config(str(BACKEND_DIR / "alembic.ini")), "head")
 
 

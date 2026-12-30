@@ -10,6 +10,7 @@ from app.router import register_routers
 from common.exception import register_exception_handlers
 from core.config import settings
 from core.database import engine
+from core.tracing import langfuse
 
 
 @asynccontextmanager
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     with Session(engine) as session:
         AttachmentRepository(session).fail_interrupted_embeddings()
     yield
+    langfuse.shutdown()
 
 
 app = FastAPI(lifespan=lifespan)

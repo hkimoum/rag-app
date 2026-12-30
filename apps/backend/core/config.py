@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     S3_BUCKET_NAME: str
     S3_REGION: str
 
+    LANGFUSE_SECRET_KEY: SecretStr
+    LANGFUSE_PUBLIC_KEY: str
+    LANGFUSE_BASE_URL: str = "https://cloud.langfuse.com"
+    LANGFUSE_TRACING_ENABLED: bool = True
+
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def _use_psycopg_driver(cls, value: str | PostgresDsn) -> str:
