@@ -1,4 +1,10 @@
+from langchain_core.language_models._compat_bridge import chunks_to_events
+from langchain_core.messages import AIMessageChunk
+from langchain_core.outputs import ChatGenerationChunk
+from langchain_mistralai.chat_models import _convert_chunk_to_message_chunk
+
 from app.ui.mapper import UIMessageStreamMapper
+from app.ui.ui_message_builder import UIMessageBuilder
 
 
 def message_start_event(run_id: str) -> dict:
@@ -58,4 +64,41 @@ def test_document_search_adds_one_source_per_document():
             "mediaType": "application/pdf",
             "title": "handbook.pdf",
         }
+    ]
+
+
+def test_citation_keeps_its_place_between_the_streamed_text():
+    # Deltas as Mistral streams them, run through LangChain's own conversion.
+    deltas = [
+        {"role": "assistant", "content": ""},
+        {"content": "The parrot is **Zanzibar**"},
+        {
+            "content": [
+                {"type": "reference", "reference_ids": [7, 8]},
+                {"type": "text", "text": "."},
+            ]
+        },
+        {"content": " Offices close"},
+        {"content": " early."},
+    ]
+    index, index_type, chunks = -1, "", []
+    for delta in deltas:
+        message, index, index_type = _convert_chunk_to_message_chunk(
+            {"choices": [{"delta": delta}]}, AIMessageChunk, index, index_type, None
+        )
+        chunks.append(ChatGenerationChunk(message=message))
+    mapper, builder = UIMessageStreamMapper("id-1"), UIMessageBuilder()
+
+    for payload in chunks_to_events(iter(chunks)):
+        event = {"method": "messages", "params": {"namespace": [], "data": [payload]}}
+        for chunk in mapper.map(event):
+            builder.add(chunk)
+
+    text_parts = [part for part in builder.parts if part["type"] == "text"]
+    assert [
+        (part["text"], part.get("providerMetadata", {})) for part in text_parts
+    ] == [
+        ("The parrot is **Zanzibar**", {}),
+        ("", {"mistral": {"referenceIds": [7, 8]}}),
+        (". Offices close early.", {}),
     ]

@@ -49,7 +49,10 @@ class UIMessageBuilder:
         elif event == "delta":
             self.streaming_text_parts[streaming_key]["text"] += chunk["delta"]
         elif event == "end":
-            self.streaming_text_parts.pop(streaming_key)["state"] = "done"
+            part = self.streaming_text_parts.pop(streaming_key)
+            part["state"] = "done"
+            if "providerMetadata" in chunk:
+                part["providerMetadata"] = chunk["providerMetadata"]
 
     def _add_tool_chunk(self, chunk: Chunk) -> None:
         chunk_type = chunk["type"]

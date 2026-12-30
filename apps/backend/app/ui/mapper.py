@@ -10,6 +10,7 @@ import base64
 from typing import Any
 
 from app.agent.utils.langchain_events import event_payload
+from app.ui.utils.citations import cited_reference_ids
 from app.ui.utils.media import media_block_to_file_chunk
 from app.ui.utils.tool_output import (
     documents_from_tool_content,
@@ -183,7 +184,7 @@ class UIMessageStreamMapper:
         block_type = block.get("type")
         if block_type == "text":
             return [
-                {"type": "text-end", "id": str(index)},
+                self._text_end(index, block),
                 *self._citation_sources(block),
             ]
         if block_type == "reasoning":
@@ -233,6 +234,14 @@ class UIMessageStreamMapper:
             }
         file_chunk = media_block_to_file_chunk(block)
         return [file_chunk] if file_chunk else []
+
+    def _text_end(self, index: int, text_block: dict[str, Any]) -> Chunk:
+        """Close a text part, noting the numbers of the search results it cites."""
+        chunk: Chunk = {"type": "text-end", "id": str(index)}
+        reference_ids = cited_reference_ids(text_block)
+        if reference_ids:
+            chunk["providerMetadata"] = {"mistral": {"referenceIds": reference_ids}}
+        return chunk
 
     def _citation_sources(self, text_block: dict[str, Any]) -> list[Chunk]:
         citations = [
