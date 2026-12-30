@@ -1,5 +1,3 @@
-"""Extra facts stored with a message: which model wrote it and how many tokens it used."""
-
 from sqlmodel import SQLModel
 
 
@@ -21,7 +19,6 @@ class MessageMetadata(SQLModel):
     def from_usage(
         cls, model: str | None, usage_counters: dict[str, int]
     ) -> MessageMetadata:
-        """Build metadata from streamed counters, leaving usage empty when none arrived."""
         if not usage_counters:
             return cls(model=model, usage=None)
         return cls(model=model, usage=TokenUsage.model_validate(usage_counters))

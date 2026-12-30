@@ -67,7 +67,6 @@ class MessageService(MessageServiceBase):
     def _parts_or_single_text_part(
         parts: list[dict[str, Any]] | None, content: str
     ) -> list[dict[str, Any]]:
-        """Callers without UI parts still get a message the frontend can render."""
         if parts:
             return parts
         return [{"type": "text", "text": content}]

@@ -62,7 +62,6 @@ class AttachmentRepository:
         self.session.commit()
 
     def claim_failed_attachment(self, attachment_id: uuid.UUID) -> bool:
-        """Move a failed attachment back to embedding; only one of two retries wins."""
         claimed = self.session.exec(
             update(Attachment)
             .where(
@@ -83,7 +82,6 @@ class AttachmentRepository:
         self.session.commit()
 
     def release_connection(self) -> None:
-        """End the read transaction, so slow work does not hold a pooled connection."""
         self.session.commit()
 
     def delete_attachment(self, attachment: Attachment) -> None:

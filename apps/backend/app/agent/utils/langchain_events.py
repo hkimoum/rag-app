@@ -1,5 +1,3 @@
-"""Read values out of LangChain v3 stream events."""
-
 from typing import Any
 
 

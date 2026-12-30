@@ -68,8 +68,7 @@ def test_document_search_adds_one_source_per_document():
 
 
 def test_citation_keeps_its_place_between_the_streamed_text():
-    # Deltas as Mistral streams them, run through LangChain's own conversion.
-    deltas = [
+    mistral_deltas = [
         {"role": "assistant", "content": ""},
         {"content": "The parrot is **Zanzibar**"},
         {
@@ -82,7 +81,7 @@ def test_citation_keeps_its_place_between_the_streamed_text():
         {"content": " early."},
     ]
     index, index_type, chunks = -1, "", []
-    for delta in deltas:
+    for delta in mistral_deltas:
         message, index, index_type = _convert_chunk_to_message_chunk(
             {"choices": [{"delta": delta}]}, AIMessageChunk, index, index_type, None
         )

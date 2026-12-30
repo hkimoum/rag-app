@@ -1,5 +1,3 @@
-"""Database column type that keeps `MessageMetadata` as JSON."""
-
 from typing import Any
 
 from sqlalchemy import JSON
@@ -9,8 +7,6 @@ from app.message.schema.message_metadata import MessageMetadata
 
 
 class MessageMetadataType(TypeDecorator[MessageMetadata]):
-    """Writes `MessageMetadata` to a JSON column and loads it back as the model."""
-
     impl = JSON
     cache_ok = True
 

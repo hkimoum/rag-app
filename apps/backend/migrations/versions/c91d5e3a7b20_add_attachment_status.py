@@ -21,7 +21,6 @@ def upgrade() -> None:
     op.add_column(
         "attachment", sa.Column("status", sa.String(length=20), nullable=True)
     )
-    # Files without chunks are not searchable; `failed` offers them a retry.
     op.execute(
         """
         UPDATE attachment SET status = CASE

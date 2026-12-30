@@ -9,7 +9,6 @@ from app.message.schema.message_metadata import MessageMetadata
 class MessageBase(SQLModel):
     role: str
     content: str
-    # AI SDK `UIMessage.parts`, stored as `useChat` built them.
     parts: list[dict[str, Any]] = Field(default_factory=list)
     metadata_: MessageMetadata | None = Field(
         default=None,

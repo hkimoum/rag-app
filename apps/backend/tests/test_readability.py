@@ -1,5 +1,3 @@
-"""Fails when new code breaks the readability rules; existing offenders sit in the allowlist."""
-
 import ast
 from pathlib import Path
 
@@ -27,7 +25,6 @@ MAX_PARAMETERS = 5
 
 
 def find_violations() -> set[str]:
-    """Return one `file rule detail` line per violation, without line numbers."""
     violations = set()
     for path in APP_DIRECTORY.rglob("*.py"):
         if "__pycache__" in path.parts:
@@ -40,7 +37,6 @@ def find_violations() -> set[str]:
 
 
 def violated_rules(node: ast.AST) -> list[str]:
-    """Name every readability rule the given syntax node breaks."""
     rules = []
     if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
         if len(node.id) == 1 and node.id not in ALLOWED_SHORT_NAMES:

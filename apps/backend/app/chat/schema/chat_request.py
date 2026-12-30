@@ -1,5 +1,3 @@
-"""Request schema for the chat endpoints."""
-
 from pydantic import BaseModel
 
 

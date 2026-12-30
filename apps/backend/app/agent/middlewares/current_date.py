@@ -1,5 +1,3 @@
-"""Middleware that puts today's date in the agent's system message."""
-
 from collections.abc import Awaitable, Callable
 from datetime import date
 
@@ -8,7 +6,6 @@ from langchain_core.messages import SystemMessage
 
 
 def system_message_with_date(system_message: SystemMessage | None) -> SystemMessage:
-    """Append today's date to the system message, keeping the agent's existing instructions."""
     content_blocks = list(system_message.content_blocks) if system_message else []
     today = date.today().strftime("%A, %B %d, %Y")
     content_blocks.append({"type": "text", "text": f"\n\nCurrent date: {today}"})
@@ -16,8 +13,6 @@ def system_message_with_date(system_message: SystemMessage | None) -> SystemMess
 
 
 class CurrentDateMiddleware(AgentMiddleware):
-    """Tells the model today's date on every model call, so a long-running server never goes stale."""
-
     def wrap_model_call(
         self,
         request: ModelRequest,

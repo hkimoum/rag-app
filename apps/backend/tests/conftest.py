@@ -74,7 +74,6 @@ def client():
         def retrieve(self, query: str) -> list:
             return []
 
-    # Tests must not call Mistral.
     app.dependency_overrides[get_embedding_service] = NoopEmbeddingService
     with TestClient(app) as test_client:
         yield test_client

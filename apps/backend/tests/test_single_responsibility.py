@@ -1,5 +1,3 @@
-"""Fails when a private top-level helper lives outside a `utils/` package."""
-
 import ast
 from pathlib import Path
 
@@ -7,7 +5,6 @@ APP_DIRECTORY = Path(__file__).resolve().parents[1] / "app"
 
 
 def find_private_helpers_outside_utils() -> list[str]:
-    """Return `file:function` for every private module-level function outside `utils/`."""
     offenders = []
     for path in APP_DIRECTORY.rglob("*.py"):
         relative_parts = path.relative_to(APP_DIRECTORY).parts

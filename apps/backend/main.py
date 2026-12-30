@@ -14,7 +14,6 @@ from core.database import engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # Embeddings run in this process, so none can still be running at startup.
     with Session(engine) as session:
         AttachmentRepository(session).fail_interrupted_embeddings()
     yield

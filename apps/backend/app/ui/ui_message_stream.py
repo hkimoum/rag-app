@@ -1,5 +1,3 @@
-"""Stream entry point: LangChain v3 events in, AI SDK UI message chunks out."""
-
 import logging
 from collections.abc import AsyncIterable, AsyncIterator
 from typing import Any
@@ -13,7 +11,6 @@ async def ui_message_stream(
     events: AsyncIterable[dict[str, Any]],
     mapper: UIMessageStreamMapper,
 ) -> AsyncIterator[Chunk]:
-    """Yield UI message chunks for an event stream, closing the message even on failure."""
     try:
         async for event in events:
             for chunk in mapper.map(event):

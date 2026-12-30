@@ -8,7 +8,6 @@ from core.config import settings
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
 else:
-    # The type stubs are a dev dependency, so production has no such module.
     S3Client = object
 
 client = cast(

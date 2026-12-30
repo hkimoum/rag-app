@@ -25,7 +25,6 @@ def upgrade() -> None:
             "parts", JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")
         ),
     )
-    # Rows saved before this column only kept their text.
     op.execute(
         "UPDATE message SET parts = jsonb_build_array("
         "jsonb_build_object('type', 'text', 'text', content))"

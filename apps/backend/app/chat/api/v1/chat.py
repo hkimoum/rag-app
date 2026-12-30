@@ -1,5 +1,3 @@
-"""Chat endpoints that run the research agent and stream its output to the web client."""
-
 import uuid
 from collections.abc import AsyncIterator
 
@@ -52,7 +50,6 @@ async def chat(
 
         yield ServerSentEvent(raw_data="[DONE]")
     finally:
-        # Also runs when the client disconnects, so the answer it had seen so far is kept.
         if assistant_message_builder.parts:
             message_service.create_assistant_message(
                 conversation_id,
