@@ -2,11 +2,11 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-import sqlalchemy as sa
 from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Column, Field
 
+from app.message.model.feedback_column_type import feedback_as_checked_text
 from app.message.model.message_metadata_type import MessageMetadataType
 from app.message.schema.feedback import Feedback
 from app.message.schema.message_base import MessageBase
@@ -26,19 +26,10 @@ class Message(MessageBase, table=True):
         sa_column=Column("metadata", MessageMetadataType),
         serialization_alias="metadata",
     )
-    # VARCHAR + CHECK storing the lowercase values, not a native PG enum of member names.
     feedback: Feedback = Field(
         default=Feedback.NEUTRAL,
         sa_column=Column(
-            sa.Enum(
-                Feedback,
-                name="message_feedback",
-                native_enum=False,
-                create_constraint=True,
-                values_callable=lambda enum_class: [
-                    member.value for member in enum_class
-                ],
-            ),
+            feedback_as_checked_text,
             nullable=False,
             server_default="neutral",
         ),
