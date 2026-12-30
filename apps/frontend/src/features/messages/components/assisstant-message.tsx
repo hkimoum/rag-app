@@ -153,7 +153,10 @@ export default function AssistantMessage({
                 ))}
                 {sources.map((source) => (
                   <Source href={source.url} key={source.url}>
-                    <SourceTrigger showFavicon />
+                    <SourceTrigger
+                      showFavicon
+                      className="h-6 rounded-lg border bg-transparent px-2 text-foreground hover:border-ring hover:bg-transparent"
+                    />
                     <SourceContent
                       title={source.title ?? 'Source'}
                       description=""

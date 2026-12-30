@@ -31,19 +31,18 @@ export default function Citation({ ids = '' }: { ids?: string }) {
       <InlineCitationCard>
         <InlineCitationCardTrigger
           sources={sources.map(({ href }) => href)}
+          className="h-4.5 min-w-4.5 justify-center rounded-full border-transparent bg-highlight px-1.5 align-middle font-sans text-[11px] font-semibold text-highlight-foreground hover:border-transparent hover:text-highlight-foreground hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-primary"
           aria-label={`Source: ${sources.map(({ title }) => title).join(', ')}`}
         >
           {sources.map(({ number }) => number).join(', ')}
         </InlineCitationCardTrigger>
         <InlineCitationCardBody>
           {sources.map(({ number, title, webUrl, quote }) => (
-            <InlineCitationSource
-              key={number}
-              title={`${number}. ${title}`}
-              url={webUrl}
-            >
+            <InlineCitationSource key={number} title={title} url={webUrl}>
               <InlineCitationQuote className="line-clamp-4">
-                {quote}
+                <mark className="bg-highlight box-decoration-clone px-0.5 text-highlight-foreground not-italic">
+                  {quote}
+                </mark>
               </InlineCitationQuote>
             </InlineCitationSource>
           ))}

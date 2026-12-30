@@ -202,7 +202,7 @@ export const InlineCitationSource = ({
     {title ? (
       <div className="flex items-center gap-1.5 font-medium text-foreground text-sm leading-snug">
         {url ? <SourceFavicon className="size-3.5" url={url} /> : null}
-        <span className="min-w-0 truncate">{title}</span>
+        <span className="min-w-0 wrap-anywhere">{title}</span>
       </div>
     ) : null}
     {url ? (
