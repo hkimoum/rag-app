@@ -56,28 +56,25 @@ def empty_tables() -> None:
 def client():
     from fastapi.testclient import TestClient
 
-    from app.features.embedding.service.embedding_service_base import (
-        EmbeddingServiceBase,
+    from app.features.ingestion.service.ingestion_service_base import (
+        IngestionServiceBase,
     )
-    from app.features.embedding.service.embedding_service_dep import (
-        get_embedding_service,
+    from app.features.ingestion.service.ingestion_service_dep import (
+        get_ingestion_service,
     )
     from main import app
 
-    class NoopEmbeddingService(EmbeddingServiceBase):
+    class NoopIngestionService(IngestionServiceBase):
         def ingest(self, key: str) -> None:
             pass
 
         def delete(self, key: str) -> None:
             pass
 
-        def retrieve(self, query: str) -> list:
-            return []
-
-    app.dependency_overrides[get_embedding_service] = NoopEmbeddingService
+    app.dependency_overrides[get_ingestion_service] = NoopIngestionService
     with TestClient(app) as test_client:
         yield test_client
-    app.dependency_overrides.pop(get_embedding_service, None)
+    app.dependency_overrides.pop(get_ingestion_service, None)
 
 
 @pytest.fixture

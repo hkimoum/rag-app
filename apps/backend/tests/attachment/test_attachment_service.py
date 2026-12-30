@@ -7,8 +7,8 @@ from fastapi import UploadFile
 from app.attachment.model.attachment import Attachment
 from app.attachment.schema.attachment_status import AttachmentStatus
 from app.attachment.service.attachment_service import AttachmentService
-from app.features.embedding.service.embedding_service_base import (
-    EmbeddingServiceBase,
+from app.features.ingestion.service.ingestion_service_base import (
+    IngestionServiceBase,
 )
 from app.features.storage.service.storage_service_base import StorageServiceBase
 
@@ -28,15 +28,12 @@ class InMemoryStorageService(StorageServiceBase):
         return None
 
 
-class NoopEmbeddingService(EmbeddingServiceBase):
+class NoopIngestionService(IngestionServiceBase):
     def ingest(self, key: str) -> None:
         pass
 
     def delete(self, key: str) -> None:
         pass
-
-    def retrieve(self, query: str):
-        return []
 
 
 class FailingAttachmentRepository:
@@ -53,7 +50,7 @@ class FailingUploadStorageService(InMemoryStorageService):
 def test_database_failure_deletes_uploaded_object():
     storage_service = InMemoryStorageService()
     service = AttachmentService(
-        FailingAttachmentRepository(), storage_service, NoopEmbeddingService()
+        FailingAttachmentRepository(), storage_service, NoopIngestionService()
     )
     upload = UploadFile(file=BytesIO(b"payload"), filename="notes.txt")
 
@@ -67,7 +64,7 @@ def test_database_failure_deletes_uploaded_object():
 def test_storage_failure_attempts_to_delete_object():
     storage_service = FailingUploadStorageService()
     service = AttachmentService(
-        FailingAttachmentRepository(), storage_service, NoopEmbeddingService()
+        FailingAttachmentRepository(), storage_service, NoopIngestionService()
     )
     upload = UploadFile(file=BytesIO(b"payload"), filename="notes.txt")
 
@@ -89,7 +86,7 @@ class SingleAttachmentRepository:
         self.attachment = None
 
 
-class RecordingEmbeddingService(NoopEmbeddingService):
+class RecordingIngestionService(NoopIngestionService):
     def __init__(self):
         self.deleted_keys = []
 
@@ -97,7 +94,7 @@ class RecordingEmbeddingService(NoopEmbeddingService):
         self.deleted_keys.append(key)
 
 
-class FailingDeleteEmbeddingService(NoopEmbeddingService):
+class FailingDeleteIngestionService(NoopIngestionService):
     def delete(self, key: str) -> None:
         raise RuntimeError("chunk delete failed")
 
@@ -115,12 +112,12 @@ def test_delete_removes_chunks_file_and_row():
     )
     repository = SingleAttachmentRepository(attachment)
     storage_service = InMemoryStorageService()
-    embedding_service = RecordingEmbeddingService()
-    service = AttachmentService(repository, storage_service, embedding_service)
+    ingestion_service = RecordingIngestionService()
+    service = AttachmentService(repository, storage_service, ingestion_service)
 
     service.delete_attachment(attachment.id)
 
-    assert embedding_service.deleted_keys == ["attachments/notes"]
+    assert ingestion_service.deleted_keys == ["attachments/notes"]
     assert storage_service.deleted_keys == ["attachments/notes"]
     assert repository.attachment is None
 
@@ -134,7 +131,7 @@ def test_failed_chunk_delete_keeps_file_and_row():
     repository = SingleAttachmentRepository(attachment)
     storage_service = InMemoryStorageService()
     service = AttachmentService(
-        repository, storage_service, FailingDeleteEmbeddingService()
+        repository, storage_service, FailingDeleteIngestionService()
     )
 
     with pytest.raises(RuntimeError, match="chunk delete failed"):
@@ -152,7 +149,7 @@ def test_failed_file_delete_keeps_row_so_the_delete_can_be_retried():
     )
     repository = SingleAttachmentRepository(attachment)
     service = AttachmentService(
-        repository, FailingDeleteStorageService(), NoopEmbeddingService()
+        repository, FailingDeleteStorageService(), NoopIngestionService()
     )
 
     with pytest.raises(RuntimeError, match="file delete failed"):

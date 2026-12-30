@@ -10,7 +10,7 @@ from app.agent.middlewares.current_date import CurrentDateMiddleware
 from app.agent.providers.mistral.middleware import MistralReferenceMiddleware
 from app.agent.tools.internet_search import internet_search
 from app.agent.tools.lookup_database import make_lookup_database
-from app.features.embedding.service.embedding_service_dep import EmbeddingServiceDep
+from app.features.retrieval.service.retrieval_service_dep import RetrievalServiceDep
 from core.config import settings
 
 research_instructions = """You are an expert researcher. Your job is to conduct thorough research and then write a polished report.
@@ -35,10 +35,10 @@ model = ChatMistralAI(
 )
 
 
-def get_agent(checkpointer: CheckpointerDep, embedding_service: EmbeddingServiceDep):
+def get_agent(checkpointer: CheckpointerDep, retrieval_service: RetrievalServiceDep):
     return create_agent(
         model=model,
-        tools=[make_lookup_database(embedding_service), internet_search],
+        tools=[make_lookup_database(retrieval_service), internet_search],
         system_prompt=research_instructions,
         middleware=[CurrentDateMiddleware(), MistralReferenceMiddleware()],
         checkpointer=checkpointer,

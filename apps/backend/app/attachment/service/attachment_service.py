@@ -10,8 +10,8 @@ from app.attachment.schema.attachment_download import AttachmentDownload
 from app.attachment.schema.attachment_read import AttachmentRead
 from app.attachment.schema.attachment_status import AttachmentStatus
 from app.attachment.service.attachment_service_base import AttachmentServiceBase
-from app.features.embedding.service.embedding_service_base import (
-    EmbeddingServiceBase,
+from app.features.ingestion.service.ingestion_service_base import (
+    IngestionServiceBase,
 )
 from app.features.storage.service.storage_service_base import StorageServiceBase
 from common.exception.not_found import NotFoundException
@@ -25,11 +25,11 @@ class AttachmentService(AttachmentServiceBase):
         self,
         repository: AttachmentRepository,
         storage_service: StorageServiceBase,
-        embedding_service: EmbeddingServiceBase,
+        ingestion_service: IngestionServiceBase,
     ):
         self.repository = repository
         self.storage_service = storage_service
-        self.embedding_service = embedding_service
+        self.ingestion_service = ingestion_service
 
     def get_attachments(
         self, page: int, size: int
@@ -60,7 +60,7 @@ class AttachmentService(AttachmentServiceBase):
             raise HTTPException(
                 status_code=409, detail="Attachment is still being embedded"
             )
-        self.embedding_service.delete(attachment.storage_key)
+        self.ingestion_service.delete(attachment.storage_key)
         self.storage_service.delete_file(attachment.storage_key)
         self.repository.delete_attachment(attachment)
 
@@ -102,7 +102,7 @@ class AttachmentService(AttachmentServiceBase):
         storage_key = self._get_existing(attachment_id).storage_key
         self.repository.release_connection()
         try:
-            self.embedding_service.ingest(storage_key)
+            self.ingestion_service.ingest(storage_key)
         except Exception:
             logger.exception("Failed to embed attachment %s", attachment_id)
             self.repository.update_status(attachment_id, AttachmentStatus.FAILED)
@@ -116,7 +116,7 @@ class AttachmentService(AttachmentServiceBase):
                 status_code=409, detail="Only a failed attachment can be retried"
             )
         try:
-            self.embedding_service.delete(attachment.storage_key)
+            self.ingestion_service.delete(attachment.storage_key)
         except Exception:
             self.repository.update_status(attachment_id, AttachmentStatus.FAILED)
             raise

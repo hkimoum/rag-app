@@ -6,11 +6,11 @@ from sqlmodel import Session
 
 from app.attachment.model.attachment import Attachment
 from app.attachment.schema.attachment_status import AttachmentStatus
-from app.features.embedding.service.embedding_service_base import (
-    EmbeddingServiceBase,
+from app.features.ingestion.service.ingestion_service_base import (
+    IngestionServiceBase,
 )
-from app.features.embedding.service.embedding_service_dep import (
-    get_embedding_service,
+from app.features.ingestion.service.ingestion_service_dep import (
+    get_ingestion_service,
 )
 from app.features.storage.service.storage_service_dep import get_storage_service
 from core.database import engine
@@ -29,7 +29,7 @@ class FakeStorage:
         self.deleted_keys.append(file_key)
 
 
-class FakeEmbeddingService(EmbeddingServiceBase):
+class FakeIngestionService(IngestionServiceBase):
     def __init__(self):
         self.calls = []
         self.is_broken = False
@@ -42,9 +42,6 @@ class FakeEmbeddingService(EmbeddingServiceBase):
     def delete(self, key: str) -> None:
         self.calls.append(("delete", key))
 
-    def retrieve(self, query: str) -> list:
-        return []
-
 
 @pytest.fixture
 def storage(client):
@@ -56,8 +53,8 @@ def storage(client):
 
 @pytest.fixture
 def embedding(client):
-    fake = FakeEmbeddingService()
-    client.app.dependency_overrides[get_embedding_service] = lambda: fake
+    fake = FakeIngestionService()
+    client.app.dependency_overrides[get_ingestion_service] = lambda: fake
     return fake
 
 

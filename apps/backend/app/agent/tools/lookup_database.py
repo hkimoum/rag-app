@@ -6,20 +6,20 @@ from app.agent.utils.document_passages import (
     attachments_by_storage_key,
     passage_search_result,
 )
-from app.features.embedding.service.embedding_service_base import (
-    EmbeddingServiceBase,
+from app.features.retrieval.service.retrieval_service_base import (
+    RetrievalServiceBase,
 )
 
 
 def make_lookup_database(
-    embedding_service: EmbeddingServiceBase,
+    retrieval_service: RetrievalServiceBase,
 ) -> Callable[[str], dict[str, DocumentPassage] | str]:
     def lookup_database(query: str) -> dict[str, DocumentPassage] | str:
         """Search the user's uploaded documents for passages relevant to the query.
 
         Passages are keyed by the integer id that answers cite as a reference.
         """
-        passages = embedding_service.retrieve(query)
+        passages = retrieval_service.retrieve(query)
         attachments = attachments_by_storage_key(passages)
         cited_passages = {
             str(next(shared_reference_ids)): passage_search_result(
