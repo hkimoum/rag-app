@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { UploadIcon } from 'lucide-react'
 import { uploadAttachmentMutationOptions } from '#/features/attachment/api/mutations'
 import { attachmentsQueryOptions } from '#/features/attachment/api/queries'
-import AttachmentsTable from '#/features/attachment/components/attachments-table'
+import AttachmentsGrid from '#/features/attachment/components/attachments-grid'
 import ImportFileButton from '#/features/attachment/components/import-file-button'
 import ConversationHeader from '#/features/conversation/components/conversation-header'
 import { useWindowFileDrop } from '#/hooks/use-window-file-drop'
@@ -32,8 +32,8 @@ export default function Documents() {
         description="Upload and download your files."
         action={<ImportFileButton onFilesSelected={uploadFiles} />}
       />
-      <div className="flex flex-col gap-4 px-4 pb-8 lg:px-[20%]">
-        <AttachmentsTable />
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-8 lg:px-[20%]">
+        <AttachmentsGrid onFilesSelected={uploadFiles} />
       </div>
       {isDraggingFiles && (
         <div className="pointer-events-none fixed inset-2 z-50 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ring bg-background/80 text-sm font-medium backdrop-blur-xs">
