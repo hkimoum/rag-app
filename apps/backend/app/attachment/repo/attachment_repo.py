@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Iterable
 from typing import Annotated
 
 from fastapi import Depends
@@ -30,6 +31,12 @@ class AttachmentRepository:
 
     def get_attachment(self, attachment_id: uuid.UUID) -> Attachment | None:
         return self.session.get(Attachment, attachment_id)
+
+    def get_by_storage_keys(self, storage_keys: Iterable[str]) -> list[Attachment]:
+        statement = select(Attachment).where(
+            col(Attachment.storage_key).in_(storage_keys)
+        )
+        return list(self.session.exec(statement).all())
 
     def create_attachment(
         self,
