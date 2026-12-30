@@ -3,7 +3,6 @@ import { createHighlighterCore } from 'shiki/core'
 import type { GrammarState, HighlighterCore } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
-// Add the languages you need. Each one loads the first time it is used.
 const languages = {
   bash: () => import('shiki/langs/shellscript.mjs'),
   css: () => import('shiki/langs/css.mjs'),
@@ -20,7 +19,7 @@ const languages = {
   yaml: () => import('shiki/langs/yaml.mjs'),
 }
 
-const aliases: Record<string, keyof typeof languages> = {
+const aliases: Partial<Record<string, keyof typeof languages>> = {
   js: 'javascript',
   md: 'markdown',
   py: 'python',
@@ -58,23 +57,23 @@ function getLanguage(language: string) {
     return name as keyof typeof languages
   }
 
-  return aliases[name] ?? null
+  return aliases[name] ?? 'text'
 }
 
-// Loads a language and returns a highlighter for it, or null for a language
-// that is not listed.
 export async function loadHighlighter(language: string) {
   const lang = getLanguage(language)
 
   const shiki = await getHighlighter()
 
-  if (lang !== 'ansi' && !shiki.getLoadedLanguages().includes(lang)) {
+  if (
+    lang !== 'ansi' &&
+    lang !== 'text' &&
+    !shiki.getLoadedLanguages().includes(lang)
+  ) {
     await shiki.loadLanguage(languages[lang])
   }
 
   return {
-    // Returns one React node per line, and the grammar state after the last
-    // line. Pass that state back to continue where the code left off.
     highlight(code: string, state?: GrammarState) {
       const tokenize = (text: string) =>
         shiki.codeToTokens(text, {
@@ -107,10 +106,4 @@ export async function loadHighlighter(language: string) {
       }
     },
   }
-}
-
-// Returns one React node per line, or null for a language that is not listed.
-export async function highlightCode(code: string, language: string) {
-  const instance = await loadHighlighter(language)
-  return instance.highlight(code).lines
 }
