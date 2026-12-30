@@ -1,4 +1,5 @@
 import pytest
+from langchain_community.cross_encoders import FakeCrossEncoder
 from langchain_core.documents import Document
 from langchain_core.embeddings import DeterministicFakeEmbedding
 
@@ -6,6 +7,7 @@ from app.features.ingestion.service.ingestion_service import IngestionService
 from app.features.loader.service.document_loader_service_base import (
     DocumentLoaderServiceBase,
 )
+from app.features.reranker import cross_encoder
 from app.features.retrieval.service.retrieval_service import RetrievalService
 from app.features.vector_store import pgvector
 
@@ -22,24 +24,29 @@ class FakeLoader(DocumentLoaderServiceBase):
 
 
 @pytest.fixture(autouse=True)
-def fake_embedding_model(monkeypatch):
+def fake_models(monkeypatch):
     monkeypatch.setattr(
         pgvector,
         "MistralAIEmbeddings",
         lambda api_key, model: DeterministicFakeEmbedding(size=1024),
     )
+    monkeypatch.setattr(
+        cross_encoder, "HuggingFaceCrossEncoder", lambda model_name: FakeCrossEncoder()
+    )
     pgvector.get_pg_vector_store.cache_clear()
+    cross_encoder.get_cross_encoder_reranker.cache_clear()
     yield
     pgvector.get_pg_vector_store.cache_clear()
+    cross_encoder.get_cross_encoder_reranker.cache_clear()
 
 
 @pytest.fixture
-def ingestion_service(fake_embedding_model):
+def ingestion_service(fake_models):
     return IngestionService(FakeLoader())
 
 
 @pytest.fixture
-def retrieval_service(fake_embedding_model):
+def retrieval_service(fake_models):
     return RetrievalService()
 
 
@@ -92,3 +99,19 @@ def test_delete_of_an_unknown_key_changes_nothing(ingestion_service, retrieval_s
     ingestion_service.delete("attachments/unknown")
 
     assert len(retrieval_service.retrieve("page")) == 2
+
+
+def test_best_matching_passages_are_kept_and_come_first(retrieval_service):
+    best, second_best = "The office closes at 18:00.", "The office has a parrot."
+    unrelated = [f"{number} {number} {number}" for number in range(18)]
+    retrieval_service.store.add_documents(
+        [
+            Document(page_content=passage, metadata={"source": "attachments/handbook"})
+            for passage in [*unrelated, second_best, best]
+        ]
+    )
+
+    passages = retrieval_service.retrieve("When does the office close?")
+
+    assert len(passages) == 3
+    assert [passage.page_content for passage in passages[:2]] == [best, second_best]
