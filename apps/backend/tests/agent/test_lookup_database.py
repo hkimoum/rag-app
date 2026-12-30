@@ -48,7 +48,7 @@ def test_passages_are_numbered_and_named_after_their_file_and_page():
         FoundPassages(passage(key, 0), passage(key, 4))
     )
 
-    first, second = lookup_database("q"), lookup_database("q")
+    first, second = lookup_database.invoke("q"), lookup_database.invoke("q")
 
     assert [found["title"] for found in first.values()] == [
         "handbook.pdf, page 1",
@@ -61,7 +61,10 @@ def test_passages_are_numbered_and_named_after_their_file_and_page():
 def test_passages_of_a_missing_attachment_are_left_out():
     lookup_database = make_lookup_database(FoundPassages(passage("attachments/x", 0)))
 
-    assert lookup_database("q") == "No passages were found in the uploaded documents."
+    assert (
+        lookup_database.invoke("q")
+        == "No passages were found in the uploaded documents."
+    )
 
 
 def test_document_passages_reach_mistral_as_references():
@@ -69,7 +72,7 @@ def test_document_passages_reach_mistral_as_references():
     lookup_database = make_lookup_database(
         FoundPassages(passage(attachment.storage_key, 0))
     )
-    message = tool_message(lookup_database("q"))
+    message = tool_message(lookup_database.invoke("q"))
 
     (reference,) = json.loads(to_mistral_references(message).content).values()
 

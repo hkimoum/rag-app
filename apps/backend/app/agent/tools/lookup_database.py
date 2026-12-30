@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from langchain.tools import BaseTool, tool
 
 from app.agent.tools.reference_ids import shared_reference_ids
 from app.agent.tools.search_result import DocumentPassage
@@ -13,7 +13,8 @@ from app.features.retrieval.service.retrieval_service_base import (
 
 def make_lookup_database(
     retrieval_service: RetrievalServiceBase,
-) -> Callable[[str], dict[str, DocumentPassage] | str]:
+) -> BaseTool:
+    @tool
     def lookup_database(query: str) -> dict[str, DocumentPassage] | str:
         """Search the user's uploaded documents for passages relevant to the query.
 

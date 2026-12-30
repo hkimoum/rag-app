@@ -1,5 +1,6 @@
 from typing import Literal
 
+from langchain.tools import tool
 from tavily import TavilyClient
 
 from app.agent.tools.reference_ids import shared_reference_ids
@@ -7,6 +8,7 @@ from app.agent.tools.search_result import WebResult
 from core.config import settings
 
 
+@tool
 def internet_search(
     query: str,
     max_results: int = 5,
