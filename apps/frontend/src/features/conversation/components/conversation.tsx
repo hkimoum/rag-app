@@ -94,12 +94,9 @@ export default function Conversation({
     <MessageScrollerProvider key={conversationId} autoScroll>
       <div className="relative flex h-full w-full flex-col gap-4 [[data-slot=preview]:has(&)]:bg-background [[data-slot=preview]:has(&)>div]:p-0!">
         <div className="flex h-full w-full flex-col gap-4">
-          <ConversationHeader
-            title={conversation.title}
-            description={conversation.description}
-          />
+          <ConversationHeader title={conversation.title} />
           <Messages messages={messages} busy={busy} regenerate={regenerate} />
-          <div className="px-4 lg:px-[20%] pb-8">
+          <div className="page-column pb-6">
             <ConversationForm
               value={userMessage}
               canSend={canSend}

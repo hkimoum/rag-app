@@ -1,10 +1,10 @@
 import ConversationHeader from '#/features/conversation/components/conversation-header'
-import NewConversationForm from '#/features/conversation/components/form/new-conversation-form'
+import ConversationForm from '#/features/conversation/components/form/conversation-form'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createConversationMutationOptions } from '#/features/conversation/api/mutations'
-import MessagesEmpty from '#/features/messages/components/messages-empty'
-import { useNavigate } from '@tanstack/react-router'
+import { FilesIcon } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
 
 export default function NewConversation() {
   const navigate = useNavigate()
@@ -40,20 +40,29 @@ export default function NewConversation() {
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col gap-4 [[data-slot=preview]:has(&)]:bg-background [[data-slot=preview]:has(&)>div]:p-0!">
-      <div className="flex h-full w-full flex-col gap-4">
-        <ConversationHeader />
-        <div className="min-h-0 flex-1">
-          <MessagesEmpty />
-        </div>
-        <div className="px-4 lg:px-[20%] pb-8">
-          <NewConversationForm
-            value={userMessage}
-            canSend={canSend}
-            onChange={setUserMessage}
-            onSubmit={onSubmit}
-          />
-        </div>
+    <div className="flex h-full w-full flex-col overflow-y-auto">
+      <ConversationHeader title="New conversation" className="md:hidden" />
+      <div className="page-column my-auto flex flex-col gap-4 pt-6 pb-24">
+        <h2 className="text-3xl font-semibold tracking-tight text-balance">
+          What do you want to find?
+        </h2>
+        <ConversationForm
+          value={userMessage}
+          canSend={canSend}
+          autoFocus
+          onChange={setUserMessage}
+          onSubmit={onSubmit}
+        />
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <FilesIcon className="size-4" aria-hidden="true" />
+          Searches your uploaded documents
+          <Link
+            to="/documents"
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            Manage documents
+          </Link>
+        </p>
       </div>
     </div>
   )

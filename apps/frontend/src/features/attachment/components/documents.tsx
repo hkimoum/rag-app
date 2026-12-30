@@ -26,13 +26,20 @@ export default function Documents() {
   }
 
   return (
-    <div className="flex h-full w-full flex-col gap-4 overflow-y-auto">
-      <ConversationHeader
-        title="Documents"
-        description="Upload and download your files."
-        action={<ImportFileButton onFilesSelected={uploadFiles} />}
-      />
-      <div className="flex flex-1 flex-col gap-4 px-4 pb-8 lg:px-[20%]">
+    <div className="flex h-full w-full flex-col overflow-y-auto">
+      <ConversationHeader title="Documents" className="md:hidden" />
+      <div className="page-column flex flex-1 flex-col gap-6 pb-8 md:pt-8">
+        <div className="flex items-center justify-between gap-4 md:items-start">
+          <div>
+            <h1 className="hidden text-2xl font-semibold tracking-tight md:block">
+              Documents
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              The agent searches these to answer you.
+            </p>
+          </div>
+          <ImportFileButton onFilesSelected={uploadFiles} />
+        </div>
         <AttachmentsGrid onFilesSelected={uploadFiles} />
       </div>
       {isDraggingFiles && (

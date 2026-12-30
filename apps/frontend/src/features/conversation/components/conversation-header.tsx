@@ -1,24 +1,27 @@
-import type { ReactNode } from 'react'
+import { cn } from 'cn'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 
 interface ConversationHeaderProps {
-  title?: string
-  description?: string
-  action?: ReactNode
+  title: string
+  className?: string
 }
+
+/** The bar at the top of a page. On a phone it also opens the sidebar. */
 export default function ConversationHeader({
-  title = 'New Thread',
-  description = 'Ask the agent to change your code.',
-  action,
+  title,
+  className,
 }: ConversationHeaderProps) {
   return (
-    <div className="flex items-start gap-3 px-4 lg:px-[20%] pt-8 pb-4">
+    <header
+      className={cn(
+        'page-column flex h-14 shrink-0 items-center gap-3',
+        className,
+      )}
+    >
       <SidebarTrigger className="md:hidden" />
-      <div className="flex flex-col gap-1">
-        <div className="font-medium">{title}</div>
-        <div className="text-sm text-muted-foreground">{description}</div>
-      </div>
-      {action && <div className="ml-auto shrink-0">{action}</div>}
-    </div>
+      <h1 className="truncate text-sm font-semibold" title={title}>
+        {title}
+      </h1>
+    </header>
   )
 }

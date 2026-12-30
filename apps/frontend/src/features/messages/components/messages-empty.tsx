@@ -14,10 +14,9 @@ export default function MessagesEmpty() {
         <EmptyMedia variant="icon">
           <MessageCircleDashedIcon />
         </EmptyMedia>
-        <EmptyTitle>What should we build?</EmptyTitle>
+        <EmptyTitle>No messages yet</EmptyTitle>
         <EmptyDescription>
-          The agent can read your code, run commands and make changes. Press
-          send to start.
+          Ask a question about your documents to start.
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

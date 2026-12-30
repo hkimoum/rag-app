@@ -30,7 +30,7 @@ export default function Messages({
           <MessageScrollerViewport>
             <MessageScrollerContent
               aria-busy={busy}
-              className="gap-6 px-4 lg:px-[20%] py-0"
+              className="page-column gap-6 py-0"
             >
               {messages.map((message) =>
                 message.role === 'user' ? (
