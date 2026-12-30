@@ -11,7 +11,7 @@ from testcontainers.community.postgres import PostgresContainer
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 postgres = PostgresContainer(
-    "postgres:17", password="test-only", dbname="rag_app_test", driver=None
+    "pgvector/pgvector:pg18", password="test-only", dbname="rag_app_test", driver=None
 )
 
 
@@ -47,7 +47,9 @@ def empty_tables() -> None:
         )
 
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE attachment, message, conversation"))
+        connection.execute(
+            text("TRUNCATE attachment, document_chunk, message, conversation")
+        )
 
 
 @pytest.fixture
