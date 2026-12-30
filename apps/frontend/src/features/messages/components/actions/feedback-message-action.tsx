@@ -17,19 +17,33 @@ interface FeedbackMessageActionProps {
   disabled: boolean
 }
 
+function UpwardSplash() {
+  return (
+    <ParticlesEffect
+      className="pointer-events-none size-1.5 rounded-full bg-primary"
+      side="top"
+      sideOffset={-10}
+      alignOffset={-3}
+      count={9}
+      radius={32}
+      spread={-180}
+      duration={0.6}
+      holdDelay={0}
+    />
+  )
+}
+
 export default function FeedbackMessageAction({
   messageId,
   initialFeedback,
   disabled,
 }: FeedbackMessageActionProps) {
   const { conversationId } = useParams({ from: '/$conversationId' })
-  // Last value the server confirmed; while a request is in flight we show its value instead.
-  const [saved, setSaved] = useState(initialFeedback)
-  // Counts likes clicked here, so messages already liked on load don't splash.
-  const [splashCount, setSplashCount] = useState(0)
+  const [confirmedFeedback, setConfirmedFeedback] = useState(initialFeedback)
+  const [likesClickedHere, setLikesClickedHere] = useState(0)
   const mutation = useMutation({
     ...updateMessageFeedbackMutationOptions,
-    onSuccess: (feedback) => setSaved(feedback),
+    onSuccess: (feedback) => setConfirmedFeedback(feedback),
     onError: (error) =>
       toast.add({
         type: 'error',
@@ -37,16 +51,17 @@ export default function FeedbackMessageAction({
         description: error.message,
       }),
   })
-  const shown = mutation.isPending ? mutation.variables.feedback : saved
+  const shown = mutation.isPending
+    ? mutation.variables.feedback
+    : confirmedFeedback
 
   function toggleLike() {
     if (!mutation.isPending && shown !== 'positive')
-      setSplashCount((count) => count + 1)
+      setLikesClickedHere((count) => count + 1)
     toggle('positive')
   }
 
   function toggle(feedback: Feedback) {
-    // Ignore clicks while saving. Disabling the button instead would reopen its tooltip over the splash.
     if (mutation.isPending) return
     mutation.mutate({
       conversationId,
@@ -57,7 +72,7 @@ export default function FeedbackMessageAction({
 
   return (
     <>
-      <Particles animate={splashCount > 0}>
+      <Particles animate={likesClickedHere > 0}>
         <MessageAction
           label="Good response"
           aria-pressed={shown === 'positive'}
@@ -68,19 +83,7 @@ export default function FeedbackMessageAction({
             className={shown === 'positive' ? 'fill-primary' : undefined}
           />
         </MessageAction>
-        {/* Fans upward: the message row clips anything painted below it. */}
-        <ParticlesEffect
-          key={splashCount}
-          className="pointer-events-none size-1.5 rounded-full bg-primary"
-          side="top"
-          sideOffset={-10}
-          alignOffset={-3}
-          count={9}
-          radius={32}
-          spread={-180}
-          duration={0.6}
-          holdDelay={0}
-        />
+        <UpwardSplash key={likesClickedHere} />
       </Particles>
       <MessageAction
         label="Bad response"
