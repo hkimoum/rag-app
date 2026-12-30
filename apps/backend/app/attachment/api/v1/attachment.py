@@ -1,5 +1,4 @@
 from typing import Annotated
-from urllib.parse import quote
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, File, Query, UploadFile
@@ -7,6 +6,7 @@ from fastapi.responses import StreamingResponse
 
 from app.attachment.schema.attachment_read import AttachmentRead
 from app.attachment.service.attachment_service_dep import AttachmentServiceDep
+from app.attachment.utils.download_headers import never_rendered_download_headers
 from common.schema.api_response import ApiResponse
 from common.schema.paginated_response import PaginatedResponse
 
@@ -28,16 +28,8 @@ def download_attachment(
     attachment_id: UUID, service: AttachmentServiceDep
 ) -> StreamingResponse:
     download = service.download_attachment(attachment_id)
-    # Always a generic binary download, so an uploaded HTML file never runs in the browser.
     return StreamingResponse(
-        download.content,
-        media_type="application/octet-stream",
-        headers={
-            "Content-Disposition": (
-                f"attachment; filename*=utf-8''{quote(download.title, safe='')}"
-            ),
-            "X-Content-Type-Options": "nosniff",
-        },
+        download.content, headers=never_rendered_download_headers(download.title)
     )
 
 
@@ -48,7 +40,6 @@ def create_attachment(
     file: Annotated[UploadFile, File()],
 ) -> ApiResponse[AttachmentRead]:
     attachment = service.create_attachment(file)
-    # ponytail: runs in this process; use a job queue if many files are embedded at once.
     background_tasks.add_task(service.embed_attachment, attachment.id)
     return ApiResponse(message="Attachment created successfully", data=attachment)
 
