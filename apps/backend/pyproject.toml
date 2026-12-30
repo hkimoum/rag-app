@@ -9,12 +9,19 @@ dependencies = [
     "boto3>=1.45.8",
     "fastapi[standard]>=0.166.0",
     "langchain>=1.7.0",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.9.5",
     "langchain-mistralai>=1.2.1",
+    "langchain-postgres>=0.0.19",
+    "langchain-text-splitters>=1.2.0",
     "langgraph-checkpoint-postgres>=3.3.0",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.2",
     "sqlmodel>=0.0.50",
     "tavily>=1.1.0",
+    # langchain-mistralai 1.2.1 calls Tokenizer.encode_batch, removed in tokenizers 1.0; drop once fixed upstream
+    "tokenizers<1",
 ]
 
 [dependency-groups]
