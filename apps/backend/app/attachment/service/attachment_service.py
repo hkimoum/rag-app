@@ -8,6 +8,11 @@ from app.attachment.repo.attachment_repo import AttachmentRepository
 from app.attachment.schema.attachment_create import AttachmentCreate
 from app.attachment.schema.attachment_download import AttachmentDownload
 from app.attachment.schema.attachment_read import AttachmentRead
+from app.attachment.schema.attachment_status import AttachmentStatus
+from app.attachment.service.attachment_service_base import AttachmentServiceBase
+from app.features.embedding.service.embedding_service_base import (
+    EmbeddingServiceBase,
+)
 from app.features.storage.service.storage_service_base import StorageServiceBase
 from common.exception.not_found import NotFoundException
 from common.schema.paginated_response import PaginatedResponse
@@ -15,14 +20,16 @@ from common.schema.paginated_response import PaginatedResponse
 logger = logging.getLogger(__name__)
 
 
-class AttachmentService:
+class AttachmentService(AttachmentServiceBase):
     def __init__(
         self,
         repository: AttachmentRepository,
         storage_service: StorageServiceBase,
+        embedding_service: EmbeddingServiceBase,
     ):
         self.repository = repository
         self.storage_service = storage_service
+        self.embedding_service = embedding_service
 
     def get_attachments(
         self, page: int, size: int
@@ -49,7 +56,13 @@ class AttachmentService:
 
     def delete_attachment(self, attachment_id: uuid.UUID) -> None:
         attachment = self._get_existing(attachment_id)
-        # File first: if either step fails the row is still listed, so the user can retry.
+        if attachment.status == AttachmentStatus.EMBEDDING:
+            # The running embedding would store chunks for a file that no longer exists.
+            raise HTTPException(
+                status_code=409, detail="Attachment is still being embedded"
+            )
+        # Row last: if an earlier step fails it is still listed, so the user can retry.
+        self.embedding_service.delete(attachment.storage_key)
         self.storage_service.delete_file(attachment.storage_key)
         self.repository.delete_attachment(attachment)
 
@@ -85,4 +98,30 @@ class AttachmentService:
                 )
             raise
 
+        return AttachmentRead.model_validate(attachment)
+
+    def embed_attachment(self, attachment_id: uuid.UUID) -> None:
+        """Runs after the response, so a failure is stored as a status, not raised."""
+        storage_key = self._get_existing(attachment_id).storage_key
+        self.repository.release_connection()
+        try:
+            self.embedding_service.ingest(storage_key)
+        except Exception:
+            logger.exception("Failed to embed attachment %s", attachment_id)
+            self.repository.update_status(attachment_id, AttachmentStatus.FAILED)
+        else:
+            self.repository.update_status(attachment_id, AttachmentStatus.EMBEDDED)
+
+    def prepare_retry(self, attachment_id: uuid.UUID) -> AttachmentRead:
+        attachment = self._get_existing(attachment_id)
+        if not self.repository.claim_failed_attachment(attachment_id):
+            raise HTTPException(
+                status_code=409, detail="Only a failed attachment can be retried"
+            )
+        try:
+            # A server stopped mid-embedding leaves chunks behind.
+            self.embedding_service.delete(attachment.storage_key)
+        except Exception:
+            self.repository.update_status(attachment_id, AttachmentStatus.FAILED)
+            raise
         return AttachmentRead.model_validate(attachment)

@@ -1,9 +1,15 @@
+import uuid
 from io import BytesIO
 
 import pytest
 from fastapi import UploadFile
 
+from app.attachment.model.attachment import Attachment
+from app.attachment.schema.attachment_status import AttachmentStatus
 from app.attachment.service.attachment_service import AttachmentService
+from app.features.embedding.service.embedding_service_base import (
+    EmbeddingServiceBase,
+)
 from app.features.storage.service.storage_service_base import StorageServiceBase
 
 
@@ -22,6 +28,17 @@ class InMemoryStorageService(StorageServiceBase):
         return None
 
 
+class NoopEmbeddingService(EmbeddingServiceBase):
+    def ingest(self, key: str) -> None:
+        pass
+
+    def delete(self, key: str) -> None:
+        pass
+
+    def retrieve(self, query: str):
+        return []
+
+
 class FailingAttachmentRepository:
     def create_attachment(self, attachment_in, attachment_id, storage_key):
         raise RuntimeError("database write failed")
@@ -35,7 +52,9 @@ class FailingUploadStorageService(InMemoryStorageService):
 
 def test_database_failure_deletes_uploaded_object():
     storage_service = InMemoryStorageService()
-    service = AttachmentService(FailingAttachmentRepository(), storage_service)
+    service = AttachmentService(
+        FailingAttachmentRepository(), storage_service, NoopEmbeddingService()
+    )
     upload = UploadFile(file=BytesIO(b"payload"), filename="notes.txt")
 
     with pytest.raises(RuntimeError, match="database write failed"):
@@ -47,7 +66,9 @@ def test_database_failure_deletes_uploaded_object():
 
 def test_storage_failure_attempts_to_delete_object():
     storage_service = FailingUploadStorageService()
-    service = AttachmentService(FailingAttachmentRepository(), storage_service)
+    service = AttachmentService(
+        FailingAttachmentRepository(), storage_service, NoopEmbeddingService()
+    )
     upload = UploadFile(file=BytesIO(b"payload"), filename="notes.txt")
 
     with pytest.raises(RuntimeError, match="storage upload failed"):
@@ -55,3 +76,64 @@ def test_storage_failure_attempts_to_delete_object():
 
     assert len(storage_service.uploaded_keys) == 1
     assert storage_service.deleted_keys == storage_service.uploaded_keys
+
+
+class SingleAttachmentRepository:
+    def __init__(self, attachment: Attachment):
+        self.attachment = attachment
+
+    def get_attachment(self, attachment_id: uuid.UUID) -> Attachment | None:
+        return self.attachment
+
+    def delete_attachment(self, attachment: Attachment) -> None:
+        self.attachment = None
+
+
+class RecordingEmbeddingService(NoopEmbeddingService):
+    def __init__(self):
+        self.deleted_keys = []
+
+    def delete(self, key: str) -> None:
+        self.deleted_keys.append(key)
+
+
+class FailingDeleteEmbeddingService(NoopEmbeddingService):
+    def delete(self, key: str) -> None:
+        raise RuntimeError("chunk delete failed")
+
+
+def test_delete_removes_chunks_file_and_row():
+    attachment = Attachment(
+        title="notes.pdf",
+        storage_key="attachments/notes",
+        status=AttachmentStatus.EMBEDDED,
+    )
+    repository = SingleAttachmentRepository(attachment)
+    storage_service = InMemoryStorageService()
+    embedding_service = RecordingEmbeddingService()
+    service = AttachmentService(repository, storage_service, embedding_service)
+
+    service.delete_attachment(attachment.id)
+
+    assert embedding_service.deleted_keys == ["attachments/notes"]
+    assert storage_service.deleted_keys == ["attachments/notes"]
+    assert repository.attachment is None
+
+
+def test_failed_chunk_delete_keeps_file_and_row():
+    attachment = Attachment(
+        title="notes.pdf",
+        storage_key="attachments/notes",
+        status=AttachmentStatus.EMBEDDED,
+    )
+    repository = SingleAttachmentRepository(attachment)
+    storage_service = InMemoryStorageService()
+    service = AttachmentService(
+        repository, storage_service, FailingDeleteEmbeddingService()
+    )
+
+    with pytest.raises(RuntimeError, match="chunk delete failed"):
+        service.delete_attachment(attachment.id)
+
+    assert storage_service.deleted_keys == []
+    assert repository.attachment is attachment

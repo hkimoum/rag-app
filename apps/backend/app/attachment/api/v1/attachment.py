@@ -2,7 +2,7 @@ from typing import Annotated
 from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Query, UploadFile
 from fastapi.responses import StreamingResponse
 
 from app.attachment.schema.attachment_read import AttachmentRead
@@ -44,10 +44,24 @@ def download_attachment(
 @router.post("/")
 def create_attachment(
     service: AttachmentServiceDep,
+    background_tasks: BackgroundTasks,
     file: Annotated[UploadFile, File()],
 ) -> ApiResponse[AttachmentRead]:
     attachment = service.create_attachment(file)
+    # ponytail: runs in this process; use a job queue if many files are embedded at once.
+    background_tasks.add_task(service.embed_attachment, attachment.id)
     return ApiResponse(message="Attachment created successfully", data=attachment)
+
+
+@router.post("/{attachment_id}/retry")
+def retry_attachment(
+    attachment_id: UUID,
+    service: AttachmentServiceDep,
+    background_tasks: BackgroundTasks,
+) -> ApiResponse[AttachmentRead]:
+    attachment = service.prepare_retry(attachment_id)
+    background_tasks.add_task(service.embed_attachment, attachment_id)
+    return ApiResponse(message="Attachment embedding restarted", data=attachment)
 
 
 @router.delete("/{attachment_id}")

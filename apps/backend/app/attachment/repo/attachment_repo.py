@@ -2,11 +2,13 @@ import uuid
 from typing import Annotated
 
 from fastapi import Depends
-from sqlmodel import Session, col, func, select
+from sqlmodel import Session, col, func, select, update
 
 from app.attachment.model.attachment import Attachment
 from app.attachment.schema.attachment_create import AttachmentCreate
+from app.attachment.schema.attachment_status import AttachmentStatus
 from core.database import SessionDep
+from utils.utc_datetime import get_datetime_utc
 
 
 class AttachmentRepository:
@@ -43,6 +45,39 @@ class AttachmentRepository:
         self.session.commit()
         self.session.refresh(attachment)
         return attachment
+
+    def update_status(self, attachment_id: uuid.UUID, status: AttachmentStatus) -> None:
+        self.session.exec(
+            update(Attachment)
+            .where(col(Attachment.id) == attachment_id)
+            .values(status=status, updated_at=get_datetime_utc())
+        )
+        self.session.commit()
+
+    def claim_failed_attachment(self, attachment_id: uuid.UUID) -> bool:
+        """Move a failed attachment back to embedding; only one of two retries wins."""
+        claimed = self.session.exec(
+            update(Attachment)
+            .where(
+                col(Attachment.id) == attachment_id,
+                col(Attachment.status) == AttachmentStatus.FAILED,
+            )
+            .values(status=AttachmentStatus.EMBEDDING, updated_at=get_datetime_utc())
+        )
+        self.session.commit()
+        return claimed.rowcount == 1
+
+    def fail_interrupted_embeddings(self) -> None:
+        self.session.exec(
+            update(Attachment)
+            .where(col(Attachment.status) == AttachmentStatus.EMBEDDING)
+            .values(status=AttachmentStatus.FAILED, updated_at=get_datetime_utc())
+        )
+        self.session.commit()
+
+    def release_connection(self) -> None:
+        """End the read transaction, so slow work does not hold a pooled connection."""
+        self.session.commit()
 
     def delete_attachment(self, attachment: Attachment) -> None:
         self.session.delete(attachment)
