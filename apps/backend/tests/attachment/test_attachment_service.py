@@ -102,6 +102,11 @@ class FailingDeleteEmbeddingService(NoopEmbeddingService):
         raise RuntimeError("chunk delete failed")
 
 
+class FailingDeleteStorageService(InMemoryStorageService):
+    def delete_file(self, file_key: str) -> None:
+        raise RuntimeError("file delete failed")
+
+
 def test_delete_removes_chunks_file_and_row():
     attachment = Attachment(
         title="notes.pdf",
@@ -136,4 +141,21 @@ def test_failed_chunk_delete_keeps_file_and_row():
         service.delete_attachment(attachment.id)
 
     assert storage_service.deleted_keys == []
+    assert repository.attachment is attachment
+
+
+def test_failed_file_delete_keeps_row_so_the_delete_can_be_retried():
+    attachment = Attachment(
+        title="notes.pdf",
+        storage_key="attachments/notes",
+        status=AttachmentStatus.EMBEDDED,
+    )
+    repository = SingleAttachmentRepository(attachment)
+    service = AttachmentService(
+        repository, FailingDeleteStorageService(), NoopEmbeddingService()
+    )
+
+    with pytest.raises(RuntimeError, match="file delete failed"):
+        service.delete_attachment(attachment.id)
+
     assert repository.attachment is attachment
