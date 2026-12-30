@@ -26,9 +26,9 @@ def embedding_service(monkeypatch):
         "MistralAIEmbeddings",
         lambda api_key, model: DeterministicFakeEmbedding(size=1024),
     )
-    mistral_embedding_service.get_vector_store.cache_clear()
+    mistral_embedding_service.get_shared_vector_store.cache_clear()
     yield mistral_embedding_service.MistralEmbeddingService(FakeLoader())
-    mistral_embedding_service.get_vector_store.cache_clear()
+    mistral_embedding_service.get_shared_vector_store.cache_clear()
 
 
 def test_retrieved_chunks_keep_their_source_page_and_position(embedding_service):

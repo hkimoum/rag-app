@@ -18,9 +18,8 @@ from core.config import settings
 logger = logging.getLogger(__name__)
 
 
-# The service is built per request, but the store owns a connection pool, so share one.
 @lru_cache
-def get_vector_store() -> PGVectorStore:
+def get_shared_vector_store() -> PGVectorStore:
     database_url = make_url(str(settings.DATABASE_URL)).set(
         drivername="postgresql+asyncpg"
     )
@@ -37,7 +36,7 @@ def get_vector_store() -> PGVectorStore:
 class MistralEmbeddingService(EmbeddingServiceBase):
     def __init__(self, loader: DocumentLoaderServiceBase):
         self.loader = loader
-        self.store = get_vector_store()
+        self.store = get_shared_vector_store()
         self.splitter = RecursiveCharacterTextSplitter(
             chunk_size=500, chunk_overlap=100, add_start_index=True
         )
