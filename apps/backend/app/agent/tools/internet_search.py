@@ -1,13 +1,11 @@
 """The `internet_search` tool the research agent calls."""
 
-import itertools
 from typing import Literal
 
 from tavily import TavilyClient
 
+from app.agent.tools.reference_ids import reference_ids
 from core.config import settings
-
-reference_ids = itertools.count()
 
 
 def internet_search(
