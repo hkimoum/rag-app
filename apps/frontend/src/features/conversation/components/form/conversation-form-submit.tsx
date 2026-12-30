@@ -31,9 +31,8 @@ export default function ConversationFormSubmit({
         type="submit"
         variant="default"
         size="icon-sm"
-        // Not `disabled`: that would fade the whole message box.
-        aria-disabled={!canSend}
-        className="ml-auto aria-disabled:bg-muted aria-disabled:text-muted-foreground"
+        disabled={!canSend}
+        className="ml-auto disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
       >
         <ArrowUpIcon />
         <span className="sr-only">Send</span>
