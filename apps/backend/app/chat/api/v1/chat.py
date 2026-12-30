@@ -3,10 +3,10 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Response
 from fastapi.sse import EventSourceResponse, ServerSentEvent
-from langchain_core.runnables import RunnableConfig
 
 from app.agent.factory.agent import AgentDep
 from app.chat.schema.chat_request import ChatRequest
+from app.chat.utils.answer_trace import answer_trace, traced_agent_config
 from app.message.schema.assistant_message_create import AssistantMessageCreate
 from app.message.schema.message_metadata import MessageMetadata
 from app.message.service.message_service_dep import MessageServiceDep
@@ -28,25 +28,32 @@ async def chat(
 ) -> AsyncIterator[ServerSentEvent]:
     """Run the agent and stream its events as an AI SDK UI message stream."""
     response.headers["x-vercel-ai-ui-message-stream"] = "v1"
-    config: RunnableConfig = {"configurable": {"thread_id": request.id}}
     conversation_id = uuid.UUID(request.id)
     user_text = last_user_text(request.messages)
     agent_input = {"messages": [{"role": "user", "content": user_text}]}
     message_service.create_user_message(
         conversation_id, user_text, last_user_parts(request.messages)
     )
-    agent_events = await agent.astream_events(agent_input, version="v3", config=config)
 
     assistant_message_id = uuid.uuid4()
     mapper = UIMessageStreamMapper(str(assistant_message_id))
     assistant_message_builder = UIMessageBuilder()
 
     try:
-        async for chunk in stream_from_background_task(
-            ui_message_stream(agent_events, mapper)
-        ):
-            assistant_message_builder.add(chunk)
-            yield ServerSentEvent(data=chunk)
+        with answer_trace(conversation_id, assistant_message_id, user_text) as trace:
+            agent_events = await agent.astream_events(
+                agent_input,
+                version="v3",
+                config=traced_agent_config(conversation_id, trace),
+            )
+            try:
+                async for chunk in stream_from_background_task(
+                    ui_message_stream(agent_events, mapper)
+                ):
+                    assistant_message_builder.add(chunk)
+                    yield ServerSentEvent(data=chunk)
+            finally:
+                trace.update(output=assistant_message_builder.text)
 
         yield ServerSentEvent(raw_data="[DONE]")
     finally:
