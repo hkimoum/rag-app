@@ -5,6 +5,9 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource/orbitron/700.css';
 
+/* The markdown renderer ships its own Tailwind classes, such as list bullets. */
+@source '../node_modules/streamdown/dist/*.js';
+
 @custom-variant dark (&:is(.dark *));
 
 * {
