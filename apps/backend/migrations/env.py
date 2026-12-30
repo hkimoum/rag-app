@@ -16,12 +16,11 @@ if config.config_file_name is not None:
 
 target_metadata = SQLModel.metadata
 
-# Read and written by LangChain's PGVectorStore, so it has no SQLModel model.
-TABLES_WITHOUT_MODEL = {"document_chunk"}
+PGVECTOR_STORE_TABLES = {"document_chunk"}
 
 
 def include_name(name: str | None, type_: str, parent_names: dict) -> bool:
-    return not (type_ == "table" and name in TABLES_WITHOUT_MODEL)
+    return not (type_ == "table" and name in PGVECTOR_STORE_TABLES)
 
 
 config.set_main_option("sqlalchemy.url", str(settings.DATABASE_URL))
