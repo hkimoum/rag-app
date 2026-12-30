@@ -25,7 +25,7 @@ export default function Conversations() {
   if (!data || data.items.length === 0) return null
 
   return (
-    <span className="group-data-[collapsible=icon]:hidden">
+    <>
       {data.items.map((conversation) => (
         <SidebarMenuItem key={conversation.id}>
           <SidebarMenuButton
@@ -38,12 +38,12 @@ export default function Conversations() {
                     'bg-sidebar-accent text-sidebar-accent-foreground font-medium',
                 }}
               >
-                {conversation.title}
+                <span title={conversation.title}>{conversation.title}</span>
               </Link>
             }
           ></SidebarMenuButton>
         </SidebarMenuItem>
       ))}
-    </span>
+    </>
   )
 }

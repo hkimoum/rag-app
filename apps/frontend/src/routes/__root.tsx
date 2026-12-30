@@ -30,7 +30,7 @@ function RootComponent() {
         <TooltipProvider>
           <SidebarProvider defaultOpen={getSidebarState()}>
             <AppSidebar />
-            <SidebarInset className="h-dvh">
+            <SidebarInset className="h-dvh min-w-0 overflow-hidden md:h-[calc(100dvh-1rem)]">
               <Outlet />
               <Toaster />
             </SidebarInset>

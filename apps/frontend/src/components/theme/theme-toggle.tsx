@@ -44,6 +44,7 @@ export default function ThemeToggle() {
             key={option.value}
             value={option.value}
             aria-label={option.label}
+            className="hover:bg-sidebar-accent aria-pressed:bg-sidebar-accent"
           >
             <option.icon />
           </ToggleGroupItem>
