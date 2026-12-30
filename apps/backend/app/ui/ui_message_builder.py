@@ -1,9 +1,3 @@
-"""Fold AI SDK UI message chunks into `UIMessage.parts`, the way `useChat` does on the client.
-
-The parts are what gets stored, so a reloaded conversation renders exactly what was streamed.
-Deltas and preliminary tool outputs only matter while streaming and are folded away.
-"""
-
 from typing import Any
 
 from app.ui.mapper import Chunk
@@ -12,8 +6,6 @@ UIMessagePart = dict[str, Any]
 
 
 class UIMessageBuilder:
-    """Collects the parts of one assistant message: call `add` for every streamed chunk."""
-
     def __init__(self) -> None:
         self.parts: list[UIMessagePart] = []
         self.streaming_text_parts: dict[tuple[str, str], UIMessagePart] = {}
@@ -22,11 +14,9 @@ class UIMessageBuilder:
 
     @property
     def text(self) -> str:
-        """All text parts joined, as the frontend merges them for display."""
         return "".join(part["text"] for part in self.parts if part["type"] == "text")
 
     def add(self, chunk: Chunk) -> None:
-        """Fold one streamed chunk into the parts; chunks that only matter live are ignored."""
         chunk_type = chunk["type"]
         if chunk_type == "start-step":
             self.parts.append({"type": "step-start"})
@@ -93,7 +83,7 @@ class UIMessageBuilder:
         if "id" not in chunk:
             self.parts.append(part)
             return
-        # `useChat` replaces a data part that has the same type and id, so a plan updates in place.
+        # `useChat` replaces a data part that has the same type and id.
         data_key = (chunk["type"], chunk["id"])
         existing_part = self.data_parts.get(data_key)
         if existing_part is None:

@@ -1,11 +1,3 @@
-"""Translate LangChain v3 stream events into Vercel AI SDK UI message stream chunks.
-
-LangChain: protocol v3 (experimental). Vercel: `UIMessageChunk` in the `ai` package (v7).
-
-One agent run becomes ONE assistant message. Each model call is a step
-(`start-step` / `finish-step`), so tool loops render as a single message.
-"""
-
 import base64
 from typing import Any
 
@@ -36,8 +28,6 @@ FINISH_REASONS = {
 
 
 class UIMessageStreamMapper:
-    """Stateful translator: `map(event)` returns the chunks for one LangChain event."""
-
     def __init__(self, message_id: str) -> None:
         self.message_id = message_id
         self.started = False
@@ -52,10 +42,8 @@ class UIMessageStreamMapper:
         self.streamed_media_by_block_index: dict[int, bytearray] = {}
         self.source_urls_seen: set[str] = set()
         self.document_ids_seen: set[str] = set()
-        self.todos: Any = None
 
     def map(self, event: dict[str, Any]) -> list[Chunk]:
-        """Return the UI chunks for one event (possibly none)."""
         method = event.get("method")
         params = event.get("params", {})
         is_subagent_event = bool(params.get("namespace"))
@@ -67,14 +55,11 @@ class UIMessageStreamMapper:
             )
         if method == "tools":
             return self._tools(event_payload(event_data))
-        if method == "values":
-            return self._values(event_data)
         if method == "custom":
             return self._custom(event_data)
         return []
 
     def finish(self) -> list[Chunk]:
-        """Close the open step and the message."""
         chunks = self._close_step() if self.step_open else []
         if self.started:
             chunks.append(
@@ -236,7 +221,6 @@ class UIMessageStreamMapper:
         return [file_chunk] if file_chunk else []
 
     def _text_end(self, index: int, text_block: dict[str, Any]) -> Chunk:
-        """Close a text part, noting the numbers of the search results it cites."""
         chunk: Chunk = {"type": "text-end", "id": str(index)}
         reference_ids = cited_reference_ids(text_block)
         if reference_ids:
@@ -377,14 +361,6 @@ class UIMessageStreamMapper:
             "url": url,
             "title": title or url,
         }
-
-    def _values(self, state_values: Any) -> list[Chunk]:
-        """Deep agents keep their plan in `todos`; expose it as one updatable data part."""
-        todos = state_values.get("todos") if isinstance(state_values, dict) else None
-        if todos is None or todos == self.todos:
-            return []
-        self.todos = todos
-        return [{"type": "data-todos", "id": "todos", "data": todos}]
 
     def _custom(self, custom_data: Any) -> list[Chunk]:
         if not isinstance(custom_data, dict):

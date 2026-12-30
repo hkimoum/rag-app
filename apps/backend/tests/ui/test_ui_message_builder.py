@@ -11,8 +11,8 @@ SEARCH_TURN = [
         "input": {"query": "q"},
     },
     {
-        "type": "data-todos",
-        "id": "todos",
+        "type": "data-search-status",
+        "id": "search",
         "data": [{"content": "search", "status": "in_progress"}],
     },
     {
@@ -43,8 +43,8 @@ SEARCH_TURN = [
     {"type": "text-delta", "id": "1", "delta": "answer"},
     {"type": "text-end", "id": "1"},
     {
-        "type": "data-todos",
-        "id": "todos",
+        "type": "data-search-status",
+        "id": "search",
         "data": [{"content": "search", "status": "completed"}],
     },
     {"type": "message-metadata", "messageMetadata": {"model": "m"}},
@@ -68,8 +68,8 @@ def test_builder_folds_a_search_turn_into_ui_message_parts():
             "output": "partial results",
         },
         {
-            "type": "data-todos",
-            "id": "todos",
+            "type": "data-search-status",
+            "id": "search",
             "data": [{"content": "search", "status": "completed"}],
         },
         {
