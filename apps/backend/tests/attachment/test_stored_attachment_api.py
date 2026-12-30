@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.attachment.model.attachment import Attachment
+from app.attachment.schema.attachment_status import AttachmentStatus
 from app.features.storage.service.storage_service_dep import get_storage_service
 from core.database import engine
 
@@ -32,6 +33,7 @@ def insert_attachment():
                     id=attachment_id,
                     title=title,
                     storage_key=f"attachments/{attachment_id}",
+                    status=AttachmentStatus.EMBEDDED,
                     created_at=timestamp,
                     updated_at=timestamp,
                 )
