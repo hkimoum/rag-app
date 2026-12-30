@@ -12,18 +12,17 @@ interface AttachmentStatusProps {
   attachment: Attachment
 }
 
-/** The embedding state of a stored document, or its date once searchable. */
 export default function AttachmentStatus({
   attachment,
 }: AttachmentStatusProps) {
   const queryClient = useQueryClient()
+  const refreshAttachments = () =>
+    queryClient.invalidateQueries({
+      queryKey: attachmentsQueryOptions.queryKey,
+    })
   const { mutate, isPending } = useMutation({
     ...retryAttachmentMutationOptions,
-    // Also after an error: another tab may have retried or deleted the document.
-    onSettled: () =>
-      queryClient.invalidateQueries({
-        queryKey: attachmentsQueryOptions.queryKey,
-      }),
+    onSettled: refreshAttachments,
   })
 
   if (attachment.status === 'embedding' || isPending) {
@@ -34,11 +33,10 @@ export default function AttachmentStatus({
     return (
       <div className="flex flex-wrap items-center gap-x-2">
         <FailureLabel text="Embedding failed" />
-        {/* `relative` keeps the button above the clickable layer of the card. */}
         <Button
           variant="link"
           size="xs"
-          className="relative px-0 underline"
+          className="px-0 underline"
           aria-label={`Retry embedding ${attachment.title}`}
           onClick={() => mutate(attachment.id)}
         >

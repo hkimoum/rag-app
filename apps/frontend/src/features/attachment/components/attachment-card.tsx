@@ -3,11 +3,9 @@ import DocumentSheet from '#/features/attachment/components/document-sheet'
 
 interface AttachmentCardProps {
   fileName: string
-  /** Stored documents have one; uploads that did not finish do not. */
   downloadUrl?: string
   isSearchable?: boolean
   actions?: ReactNode
-  /** The line under the file name, such as a date or an upload status. */
   children: ReactNode
 }
 
@@ -19,10 +17,9 @@ export default function AttachmentCard({
   children,
 }: AttachmentCardProps) {
   return (
-    <li className="relative flex min-w-0 flex-col">
+    <li className="relative isolate flex min-w-0 flex-col">
       <DocumentSheet isSearchable={isSearchable} />
       {downloadUrl ? (
-        // The `after` layer makes the whole card clickable.
         <a
           href={downloadUrl}
           data-slot="file-name"
@@ -39,10 +36,11 @@ export default function AttachmentCard({
           <bdi>{fileName}</bdi>
         </span>
       )}
-      <div className="mt-1 text-xs text-muted-foreground">{children}</div>
-      {/* Last in the DOM, so the actions stay above the clickable layer. */}
+      <div className="pointer-events-none z-10 mt-1 text-xs text-muted-foreground [&_button]:pointer-events-auto">
+        {children}
+      </div>
       {actions && (
-        <div className="absolute top-1 right-1 flex flex-col text-muted-foreground">
+        <div className="absolute top-1 right-1 z-10 flex flex-col text-muted-foreground">
           {actions}
         </div>
       )}
