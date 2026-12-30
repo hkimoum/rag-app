@@ -20,6 +20,7 @@ import PlanRow from '#/features/messages/components/rows/plan-row'
 import ToolRow from '#/features/messages/components/rows/tool-row'
 
 import TokenUsage from '#/components/ai/token-usage'
+import DocumentSource from '#/features/messages/components/document-source'
 import { motion } from 'motion/react'
 
 function TracePart({
@@ -90,8 +91,12 @@ export default function AssistantMessage({
       (part, index, all) =>
         all.findIndex((other) => other.url === part.url) === index,
     )
+  const documents = message.parts.filter(
+    (part) => part.type === 'source-document',
+  )
+  const hasSources = sources.length > 0 || documents.length > 0
   const blocks = groupMessageParts(message.parts)
-  if (blocks.length === 0 && sources.length === 0) return null
+  if (blocks.length === 0 && !hasSources) return null
 
   return (
     <MotionMessageScrollerItem messageId={message.id}>
@@ -124,8 +129,15 @@ export default function AssistantMessage({
                 />
               </div>
             )}
-            {sources.length > 0 && (
+            {hasSources && (
               <div className="flex w-0 min-w-full flex-wrap gap-2">
+                {documents.map((document) => (
+                  <DocumentSource
+                    key={document.sourceId}
+                    attachmentId={document.sourceId}
+                    fileName={document.title}
+                  />
+                ))}
                 {sources.map((source) => (
                   <Source href={source.url} key={source.url}>
                     <SourceTrigger showFavicon />

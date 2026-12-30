@@ -4,6 +4,7 @@ import { isToolUIPart } from 'ai'
 const HIDDEN_PART_TYPES = new Set([
   'step-start',
   'source-url',
+  'source-document',
   'data-non-standard',
 ])
 
