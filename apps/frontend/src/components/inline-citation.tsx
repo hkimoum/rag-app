@@ -6,7 +6,6 @@ import { useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
-/** Strip a URL down to its readable hostname. */
 const hostnameOf = (url: string): string => {
   try {
     return new URL(url).hostname.replace(/^www\./u, '')
@@ -24,11 +23,6 @@ const faviconOf = (url: string): string | null => {
   }
 }
 
-/**
- * The source site's favicon, resolved through Google's favicon
- * service. Decorative — vanishes silently if it fails to load, so
- * the pill never shows a broken-image glyph.
- */
 const SourceFavicon = ({
   className,
   url,
@@ -44,7 +38,6 @@ const SourceFavicon = ({
   }
 
   return (
-    // oxlint-disable-next-line react/no-unknown-property -- plain img: registry components stay framework-agnostic
     <img
       alt=""
       aria-hidden="true"
@@ -59,15 +52,6 @@ const SourceFavicon = ({
 
 export type InlineCitationProps = ComponentProps<'span'>
 
-/* ─────────────────────────────────────────────────────
- * A sourced claim inline with prose: the text reads
- * normally, a small mono pill names where it came from,
- * and hovering (or focusing) the pill previews the
- * source without leaving the paragraph. Sources stack
- * in one readable list — no carousel to page through.
- * Inspired by Inline Citation from Vercel's AI SDK
- * Elements (elements.ai-sdk.dev), rebuilt on Base UI.
- * ─────────────────────────────────────────────────── */
 export const InlineCitation = ({
   className,
   ...props
@@ -81,7 +65,6 @@ export const InlineCitation = ({
 
 export type InlineCitationTextProps = ComponentProps<'span'>
 
-/** The cited span itself; tints gently while its pill is hovered. */
 export const InlineCitationText = ({
   className,
   ...props
@@ -98,7 +81,6 @@ export const InlineCitationText = ({
 
 export type InlineCitationCardProps = PreviewCard.Root.Props
 
-/** The hover-preview boundary around a trigger pill and its body. */
 export const InlineCitationCard = (props: InlineCitationCardProps) => (
   <PreviewCard.Root {...props} />
 )
@@ -107,15 +89,9 @@ export type InlineCitationCardTriggerProps = Omit<
   PreviewCard.Trigger.Props,
   'href'
 > & {
-  /** Source URLs. The first is the link target, and names the pill if it has no children. */
   sources: string[]
 }
 
-/**
- * The citation pill: a mono chip naming the first source's hostname,
- * with a `+n` tail when more sources back the claim. It is a real
- * link — click goes to the source, hover previews it.
- */
 export const InlineCitationCardTrigger = ({
   children,
   className,
@@ -158,7 +134,6 @@ export type InlineCitationCardBodyProps = PreviewCard.Popup.Props & {
   sideOffset?: PreviewCard.Positioner.Props['sideOffset']
 }
 
-/** The preview popup: stacked sources, quotes, and anything else. */
 export const InlineCitationCardBody = ({
   align = 'start',
   className,
@@ -185,7 +160,6 @@ export type InlineCitationSourceProps = ComponentProps<'div'> & {
   description?: string
 }
 
-/** One source: title, mono URL, and an optional dimmed description. */
 export const InlineCitationSource = ({
   children,
   className,
@@ -221,7 +195,6 @@ export const InlineCitationSource = ({
 
 export type InlineCitationQuoteProps = ComponentProps<'blockquote'>
 
-/** A short excerpt from the source, on the house rail. */
 export const InlineCitationQuote = ({
   className,
   ...props

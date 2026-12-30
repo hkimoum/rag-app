@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
-/** Accepts files dropped anywhere in the window and reports whether some are being dragged over it. */
 export function useWindowFileDrop(onFilesDropped: (files: FileList) => void) {
   const [isDraggingFiles, setIsDraggingFiles] = useState(false)
   const handleFilesDropped = useEffectEvent(onFilesDropped)

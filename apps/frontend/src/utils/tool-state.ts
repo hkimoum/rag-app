@@ -49,7 +49,6 @@ const SEARCH_VERBS: Partial<Record<string, string>> = {
   Running: 'Searching',
 }
 
-/** One line on what a tool call does; searches read as plain words. */
 export function getToolTitle(part: ToolPart, verb: string): string {
   const toolName = getToolName(part)
   const place = SEARCHED_PLACES[toolName]

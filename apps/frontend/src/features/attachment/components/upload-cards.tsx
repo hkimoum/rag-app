@@ -6,7 +6,6 @@ import {
   ProgressLabel,
 } from '#/features/attachment/components/status-label'
 
-/** Uploads still running or failed; finished ones appear as stored documents. */
 export function useUnfinishedUploads() {
   return useMutationState({
     filters: {

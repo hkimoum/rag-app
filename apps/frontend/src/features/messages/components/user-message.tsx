@@ -25,7 +25,6 @@ export default function UserMessage({ message }: { message: MessageType }) {
     >
       <Message align="end">
         <MessageContent>
-          {/* wrapper shrink-wraps the bubble so the footer spans exactly the bubble width */}
           <div className="flex w-fit max-w-[80%] flex-col gap-2.5 self-end">
             <Bubble align="end" variant="question" className="max-w-full">
               <BubbleContent>{getMessageText(message)}</BubbleContent>

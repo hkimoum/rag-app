@@ -21,7 +21,6 @@ export function toUIMessage(message: MessageResponse): Message {
   }
 }
 
-// Today: "14:05". Same year: "Dec 22, 14:05". Older: "Dec 22, 2025, 14:05".
 export function formatMessageTime(isoDate: IsoDateTime): string {
   const date = new Date(isoDate)
   const now = new Date()

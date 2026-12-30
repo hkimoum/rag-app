@@ -6,7 +6,6 @@ interface ConversationHeaderProps {
   className?: string
 }
 
-/** The bar at the top of a page. On a phone it also opens the sidebar. */
 export default function ConversationHeader({
   title,
   className,

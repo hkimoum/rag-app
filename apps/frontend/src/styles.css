@@ -41,10 +41,8 @@ body {
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
-  /* What the user asked. */
   --color-question: var(--question);
   --color-question-foreground: var(--question-foreground);
-  /* Marks sources, and documents that are ready to be searched. */
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-paper: var(--paper);
@@ -156,7 +154,6 @@ body {
   --sidebar-ring: #ff8a4c;
 }
 
-/* Centers page content in one readable column. */
 @utility page-column {
   padding-inline: max(1rem, calc((100% - 42.5rem) / 2));
 }

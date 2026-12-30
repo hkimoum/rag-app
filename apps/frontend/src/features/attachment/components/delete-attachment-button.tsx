@@ -37,7 +37,6 @@ export default function DeleteAttachmentButton({
   })
 
   function onOpenChange(open: boolean) {
-    // Clears the error of an earlier attempt.
     if (open) reset()
     setIsOpen(open)
   }

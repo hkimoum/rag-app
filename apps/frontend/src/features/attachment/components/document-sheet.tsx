@@ -1,6 +1,5 @@
 import { cn } from 'cn'
 
-/** A drawn page. Its highlighted line means the document is ready to be searched. */
 export default function DocumentSheet({
   isSearchable,
 }: {

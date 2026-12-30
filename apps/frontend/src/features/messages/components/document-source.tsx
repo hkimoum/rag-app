@@ -6,7 +6,6 @@ interface DocumentSourceProps {
   fileName: string
 }
 
-/** An uploaded document the agent searched; unlike `Source`, it loads no outside favicon. */
 export default function DocumentSource({
   attachmentId,
   fileName,
