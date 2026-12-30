@@ -1,10 +1,5 @@
 import type { UIMessage } from 'ai'
 
-export interface Todo {
-  content: string
-  status: 'pending' | 'in_progress' | 'completed'
-}
-
 export type IsoDateTime = string
 
 export type Feedback = 'neutral' | 'positive' | 'negative'
@@ -29,7 +24,6 @@ export interface MessageMetadataResponse {
 }
 
 export type MessageDataParts = {
-  todos: Array<Todo>
   'non-standard': unknown
 }
 

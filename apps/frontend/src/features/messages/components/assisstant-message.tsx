@@ -16,7 +16,6 @@ import type {
 } from '#/features/messages/message.type'
 import { formatMessageTime } from '#/features/messages/utils'
 import ReasoningRow from '#/features/messages/components/rows/reasoning-row'
-import PlanRow from '#/features/messages/components/rows/plan-row'
 import ToolRow from '#/features/messages/components/rows/tool-row'
 
 import TokenUsage from '#/components/ai/token-usage'
@@ -43,8 +42,6 @@ function TracePart({
         running={running && part.state === 'streaming'}
       />
     )
-  if (part.type === 'data-todos')
-    return <PlanRow todos={part.data} streaming={running} />
   if (isToolUIPart(part))
     return <ToolRow part={part} streaming={running} stopped={stopped} />
   return null

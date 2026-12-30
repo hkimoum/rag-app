@@ -16,11 +16,7 @@ export type MessageBlock =
   { kind: 'trace'; parts: MessagePart[] } | { kind: 'part'; part: MessagePart }
 
 function isTracePart(part: MessagePart) {
-  return (
-    part.type === 'reasoning' ||
-    part.type === 'data-todos' ||
-    isToolUIPart(part)
-  )
+  return part.type === 'reasoning' || isToolUIPart(part)
 }
 
 function withCitationTag(part: MessagePart): MessagePart {
