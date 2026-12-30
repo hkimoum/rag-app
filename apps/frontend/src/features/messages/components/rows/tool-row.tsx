@@ -7,10 +7,16 @@ import {
   TraceLine,
   TraceTitle,
 } from '@/components/ui/trace'
-import { describeToolState } from '@/utils/tool-state'
+import { describeToolState, getToolTitle } from '@/utils/tool-state'
 import type { DynamicToolUIPart, ToolUIPart } from 'ai'
 import { getToolName } from 'ai'
-import { TerminalIcon } from 'lucide-react'
+import { FileSearchIcon, GlobeIcon, TerminalIcon } from 'lucide-react'
+
+function ToolIcon({ toolName }: { toolName: string }) {
+  if (toolName === 'lookup_database') return <FileSearchIcon />
+  if (toolName === 'internet_search') return <GlobeIcon />
+  return <TerminalIcon />
+}
 
 export default function ToolRow({
   part,
@@ -25,12 +31,9 @@ export default function ToolRow({
   const line = (
     <TraceLine status={status}>
       <TraceIcon>
-        <TerminalIcon />
+        <ToolIcon toolName={getToolName(part)} />
       </TraceIcon>
-      <TraceTitle>
-        {verb} {getToolName(part)}
-        {part.input ? ` with ${JSON.stringify(part.input)}` : ''}
-      </TraceTitle>
+      <TraceTitle>{getToolTitle(part, verb)}</TraceTitle>
     </TraceLine>
   )
 
