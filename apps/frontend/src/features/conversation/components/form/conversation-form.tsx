@@ -3,7 +3,6 @@ import {
   InputGroupAddon,
   InputGroupTextarea,
 } from '@/components/ui/input-group'
-import { cn } from '@/lib/utils'
 import { useRef } from 'react'
 import ConversationFormSubmit from '#/features/conversation/components/form/conversation-form-submit'
 import ConversationFormAttachment from '#/features/conversation/components/form/conversation-form-attachment'
@@ -11,21 +10,22 @@ import ConversationFormAttachment from '#/features/conversation/components/form/
 interface ConversationFormProps {
   value: string
   canSend: boolean
-  busy: boolean
-  onStop: () => void
+  busy?: boolean
+  autoFocus?: boolean
+  onStop?: () => void
   onChange: (value: string) => void
   onSubmit: () => void
 }
 export default function ConversationForm({
   value,
   canSend,
-  busy,
+  busy = false,
+  autoFocus = false,
   onStop,
   onChange,
   onSubmit,
 }: ConversationFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
-  const hasLineBreak = value.includes('\n')
 
   return (
     <form
@@ -36,21 +36,14 @@ export default function ConversationForm({
       }}
       className="w-full"
     >
-      <InputGroup className={cn(!hasLineBreak && 'items-end')}>
-        {!hasLineBreak && (
-          <InputGroupAddon align="inline-start" className="pb-1.5">
-            <ConversationFormAttachment />
-          </InputGroupAddon>
-        )}
+      <InputGroup className="rounded-2xl bg-background shadow-sm">
         <InputGroupTextarea
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Ask the agent..."
+          placeholder="Ask about your documents…"
           aria-label="Message"
-          className={cn(
-            'bg-transparent! text-foreground dark:bg-transparent!',
-            hasLineBreak ? 'min-h-14' : 'min-h-11 py-3',
-          )}
+          autoFocus={autoFocus}
+          className="max-h-60 min-h-12 bg-transparent! px-4 pt-3 text-foreground md:text-[15px]"
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey) {
               event.preventDefault()
@@ -58,24 +51,14 @@ export default function ConversationForm({
             }
           }}
         />
-        {hasLineBreak ? (
-          <InputGroupAddon align="block-end" className="pt-1">
-            <ConversationFormAttachment />
-            <ConversationFormSubmit
-              busy={busy}
-              canSend={canSend}
-              onStop={() => onStop()}
-            />
-          </InputGroupAddon>
-        ) : (
-          <InputGroupAddon align="inline-end" className="pb-1.5">
-            <ConversationFormSubmit
-              busy={busy}
-              canSend={canSend}
-              onStop={() => onStop()}
-            />
-          </InputGroupAddon>
-        )}
+        <InputGroupAddon align="block-end">
+          <ConversationFormAttachment />
+          <ConversationFormSubmit
+            busy={busy}
+            canSend={canSend}
+            onStop={onStop}
+          />
+        </InputGroupAddon>
       </InputGroup>
     </form>
   )

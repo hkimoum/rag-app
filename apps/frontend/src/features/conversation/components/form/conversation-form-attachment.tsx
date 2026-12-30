@@ -17,7 +17,7 @@ export default function ConversationFormAttachment() {
             aria-label="Add context"
             type="button"
             size="icon-sm"
-            variant="outline"
+            variant="ghost"
           >
             <PlusIcon />
           </InputGroupButton>

@@ -4,7 +4,7 @@ import { ArrowUpIcon, SquareIcon } from 'lucide-react'
 interface ConversationFormSubmitProps {
   canSend: boolean
   busy: boolean
-  onStop: () => void
+  onStop?: () => void
 }
 
 export default function ConversationFormSubmit({
@@ -31,8 +31,9 @@ export default function ConversationFormSubmit({
         type="submit"
         variant="default"
         size="icon-sm"
-        disabled={!canSend}
-        className="ml-auto"
+        // Not `disabled`: that would fade the whole message box.
+        aria-disabled={!canSend}
+        className="ml-auto aria-disabled:bg-muted aria-disabled:text-muted-foreground"
       >
         <ArrowUpIcon />
         <span className="sr-only">Send</span>
